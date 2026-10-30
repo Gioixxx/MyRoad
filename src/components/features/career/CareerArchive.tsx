@@ -5,9 +5,8 @@ import { computeHallOfFame } from "@/lib/career/satisfaction";
 import { ARCHETYPE_LABELS } from "@/lib/career/traits";
 import { POSITION_LABELS } from "@/lib/career/position-labels";
 import { isEligibleForCoachContinuity } from "@/lib/coach-career/bridge";
-import { Button } from "@/components/ui/Button";
 import { CountryFlag } from "./CountryFlag";
-import { OvrBadge } from "./OvrBadge";
+import { MdButton } from "./MdButton";
 
 interface CareerArchiveProps {
   entries: ArchivedCareer[];
@@ -24,50 +23,58 @@ const SAVINGS_FORMATTER = new Intl.NumberFormat("it-IT", {
   maximumFractionDigits: 1,
 });
 
+const CHIP_CLASS = "md-label shrink-0 px-1.5 py-0.5 text-xs tracking-[0.06em]";
+
 export function CareerArchive({ entries, onBack, onContinueAsCoach }: CareerArchiveProps) {
   const hof = computeHallOfFame(entries);
 
   return (
-    <div className="flex min-w-0 flex-col items-center gap-5 text-center">
-      <div>
-        <p className="font-display text-sm tracking-[0.2em] gold-metal-text">Archivio</p>
-        <h2 className="font-display text-2xl text-(--color-text)">Le mie carriere</h2>
-      </div>
-
+    <div className="flex min-w-0 flex-col gap-5">
       {entries.length > 0 ? (
-        <div className="w-full min-w-0 chalk-panel rounded-xl p-4 text-left">
-          <p className="font-display mb-3 text-xs tracking-[0.18em] gold-metal-text uppercase">
+        <section aria-labelledby="archive-hof" className="flex flex-col gap-2">
+          <h2 id="archive-hof" className="md-label text-sm text-(--color-text-muted)">
             Hall of Fame
-          </p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            <HofRow label="OVR più alto" entry={hof.highestOvr} detail={hof.highestOvr ? `OVR ${hof.highestOvr.peakOvr}` : null} />
-            <HofRow
+          </h2>
+          <ul className="grid grid-cols-2 gap-1 drop-shadow-lg lg:grid-cols-4">
+            <HofCell
+              label="OVR più alto"
+              entry={hof.highestOvr}
+              detail={hof.highestOvr ? `OVR ${hof.highestOvr.peakOvr}` : null}
+              highlight
+            />
+            <HofCell
               label="Più trofei"
               entry={hof.mostTrophies}
               detail={hof.mostTrophies ? `${hof.mostTrophies.trophyCount} trofei` : null}
             />
-            <HofRow
+            <HofCell
               label="Più ricco"
               entry={hof.richest}
               detail={hof.richest ? SAVINGS_FORMATTER.format(hof.richest.finalSavingsEur) : null}
             />
-            <HofRow
+            <HofCell
               label="Più popolare"
               entry={hof.mostPopular}
               detail={hof.mostPopular ? `Pop ${hof.mostPopular.finalPopularity}` : null}
             />
           </ul>
-        </div>
+        </section>
       ) : null}
 
       {entries.length === 0 ? (
-        <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-(--color-border) px-6 py-8 text-center">
-          <TrophyIcon size={20} aria-hidden="true" className="text-(--color-text-muted)/60" />
+        <div className="md-panel flex flex-col items-center gap-1.5 px-6 py-10 text-center">
+          <TrophyIcon size={22} aria-hidden="true" className="text-(--color-text-muted)/60" />
           <p className="text-sm text-(--color-text-muted)">Nessuna carriera conclusa finora.</p>
         </div>
       ) : (
-        <div className="w-full min-w-0 chalk-panel rounded-xl text-left">
-          <ul className="divide-y divide-(--color-border)">
+        <section aria-labelledby="archive-list" className="flex min-w-0 flex-col">
+          <h2
+            id="archive-list"
+            className="md-heading bg-(--color-text) px-3.5 py-2.5 text-[1.375rem] text-(--color-background)"
+          >
+            Carriere concluse
+          </h2>
+          <ul>
             {entries.map((entry) => {
               const country = countries.find((c) => c.name === entry.nationality);
               const isHof =
@@ -78,37 +85,32 @@ export function CareerArchive({ entries, onBack, onContinueAsCoach }: CareerArch
               return (
                 <li
                   key={entry.id}
-                  className="flex flex-col gap-2 px-3 py-2.5 odd:bg-(--color-surface-raised)/40 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 border-l-4 border-(--club-primary) bg-(--color-surface) px-3.5 py-3 even:bg-(--color-surface-raised)/60 sm:flex-row sm:items-center sm:gap-4"
                 >
-                  <div className="flex min-w-0 items-center gap-2">
-                    {country ? (
-                      <CountryFlag
-                        code={country.code}
-                        name={country.name}
-                        fallbackEmoji={country.flag}
-                        size={16}
-                      />
-                    ) : null}
-                    <span className="min-w-0 truncate font-medium text-(--color-text)">
-                      {entry.lastName.toUpperCase()}
-                    </span>
-                    <span className="shrink-0 rounded bg-(--color-surface-raised) px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-(--color-text-muted) uppercase">
-                      {POSITION_LABELS[entry.position]}
-                    </span>
-                    <OvrBadge ovr={entry.peakOvr} size="sm" />
-                    {isHof ? (
-                      <span className="shrink-0 rounded bg-(--color-accent)/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-(--color-accent) uppercase">
-                        HoF
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      {country ? (
+                        <CountryFlag
+                          code={country.code}
+                          name={country.name}
+                          fallbackEmoji={country.flag}
+                          size={18}
+                        />
+                      ) : null}
+                      <span className="md-heading min-w-0 truncate text-2xl leading-none text-(--color-text)">
+                        {entry.lastName.toUpperCase()}
                       </span>
-                    ) : null}
-                    {entry.archetypeId ? (
-                      <span className="shrink-0 rounded bg-(--color-surface-raised) px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-(--color-text-muted) uppercase">
-                        {ARCHETYPE_LABELS[entry.archetypeId]}
+                      <span className={`${CHIP_CLASS} bg-(--color-text)/8 text-(--color-text-muted)`}>
+                        {POSITION_LABELS[entry.position]}
                       </span>
-                    ) : null}
-                  </div>
-                  <div className="flex flex-col gap-1.5 pl-6 sm:flex-row sm:items-center sm:gap-3 sm:pl-0">
-                    <p className="text-xs text-(--color-text-muted)">
+                      {isHof ? <span className={`${CHIP_CLASS} md-fill`}>HoF</span> : null}
+                      {entry.archetypeId ? (
+                        <span className={`${CHIP_CLASS} bg-(--color-accent)/15 text-(--color-accent)`}>
+                          {ARCHETYPE_LABELS[entry.archetypeId]}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-sm text-(--color-text-muted)">
                       {entry.careerTitle ? `${entry.careerTitle} · ` : ""}
                       Ritirato a {entry.retiredAge} anni · {entry.trophyCount}{" "}
                       {entry.trophyCount === 1 ? "trofeo" : "trofei"} · {entry.awardCount}{" "}
@@ -116,51 +118,64 @@ export function CareerArchive({ entries, onBack, onContinueAsCoach }: CareerArch
                       {SAVINGS_FORMATTER.format(entry.finalSavingsEur)}
                     </p>
                     {onContinueAsCoach && isEligibleForCoachContinuity(entry) ? (
-                      <Button
-                        variant="ghost"
+                      <button
+                        type="button"
                         onClick={() => onContinueAsCoach(entry)}
-                        className="shrink-0 gap-1.5 self-start px-0 text-xs sm:self-auto"
+                        className="md-label inline-flex min-h-9 items-center gap-1.5 self-start text-sm text-(--color-accent) hover:underline focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none"
                       >
-                        <ClipboardList size={13} aria-hidden="true" />
+                        <ClipboardList size={14} aria-hidden="true" />
                         Inizia carriera da allenatore
-                      </Button>
+                      </button>
                     ) : null}
+                  </div>
+                  <div
+                    className="md-fill md-segment flex shrink-0 items-center gap-2 self-start py-1 pr-4 pl-6 sm:self-center"
+                    aria-label={`OVR massimo ${entry.peakOvr}`}
+                  >
+                    <span className="md-label text-xs" aria-hidden="true">
+                      OVR
+                    </span>
+                    <span className="md-heading text-3xl leading-none" aria-hidden="true">
+                      {entry.peakOvr}
+                    </span>
                   </div>
                 </li>
               );
             })}
           </ul>
-        </div>
+        </section>
       )}
 
-      <Button variant="secondary" onClick={onBack}>
+      <MdButton variant="outline" onClick={onBack} className="self-start">
         Torna
-      </Button>
+      </MdButton>
     </div>
   );
 }
 
-function HofRow({
+function HofCell({
   label,
   entry,
   detail,
+  highlight,
 }: {
   label: string;
   entry: ArchivedCareer | null;
   detail: string | null;
+  highlight?: boolean;
 }) {
   return (
-    <li className="rounded-lg bg-(--color-surface-raised)/60 px-3 py-2">
-      <p className="text-[10px] font-semibold tracking-wide text-(--color-text-muted) uppercase">
+    <li className={highlight ? "md-fill px-4 py-3" : "bg-(--color-surface-raised) px-4 py-3"}>
+      <p className={highlight ? "md-label text-sm" : "md-label text-sm text-(--color-text-muted)"}>
         {label}
       </p>
       {entry ? (
-        <p className="text-sm text-(--color-text)">
-          <span className="font-semibold">{entry.lastName.toUpperCase()}</span>
-          {detail ? <span className="text-(--color-text-muted)"> · {detail}</span> : null}
-        </p>
+        <>
+          <p className="md-heading truncate text-2xl leading-tight">{entry.lastName.toUpperCase()}</p>
+          {detail ? <p className="text-sm opacity-80">{detail}</p> : null}
+        </>
       ) : (
-        <p className="text-sm text-(--color-text-muted)">—</p>
+        <p className="md-heading text-2xl leading-tight opacity-60">—</p>
       )}
     </li>
   );

@@ -14,7 +14,6 @@ import { isValidNickname } from "@/lib/leaderboard/settings";
 import type { PublishStatus } from "@/lib/leaderboard/types";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { cn, withBasePath } from "@/lib/utils";
 import { AwardBadge } from "./AwardBadge";
 import { CareerArchive } from "./CareerArchive";
@@ -26,6 +25,7 @@ import { DecisionPanel } from "./DecisionPanel";
 import { IdentityForm } from "./IdentityForm";
 import { Leaderboard } from "./Leaderboard";
 import { MainMenu } from "./MainMenu";
+import { MdButton } from "./MdButton";
 import { buildCareerMoments, MomentOverlay, type CareerMoment } from "./MomentOverlay";
 import { OfferPanel } from "./OfferPanel";
 import { PenaltyShootout } from "./PenaltyShootout";
@@ -357,26 +357,14 @@ function OutcomeBanner({
   );
 }
 
-function SetupStepDots({ current }: { current: Step }) {
-  return (
-    <div className="mx-auto flex w-28 items-center gap-0" aria-hidden="true">
-      <div
-        className={cn(
-          "h-1 flex-1 rounded-l-full transition-colors duration-150",
-          current === "speed" || current === "identity"
-            ? "bg-(--color-accent)"
-            : "bg-(--color-border)",
-        )}
-      />
-      <div
-        className={cn(
-          "h-1 flex-1 rounded-r-full transition-colors duration-150",
-          current === "identity" ? "bg-(--color-accent)" : "bg-(--color-border)",
-        )}
-      />
-    </div>
-  );
-}
+/** Titolo ed etichetta dell'intestazione per ogni passo fuori dal menu. */
+const SETUP_HEADINGS: Record<Exclude<Step, "menu">, { title: string; tag?: string }> = {
+  speed: { title: "Scegli il ritmo", tag: "Passo 1 di 2" },
+  identity: { title: "Crea la tua identità", tag: "Passo 2 di 2" },
+  archive: { title: "Le mie carriere", tag: "Archivio" },
+  leaderboard: { title: "Classifica", tag: "Globale" },
+  settings: { title: "Impostazioni" },
+};
 
 interface CareerGameProps {
   onCoachCareer: (seedEntry?: ArchivedCareer) => void;
@@ -604,9 +592,6 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
   const isSetup = !showPlaying;
   const isMenu = isSetup && step === "menu";
   const isIdentity = isSetup && step === "identity";
-  const isArchive = isSetup && step === "archive";
-  const isLeaderboard = isSetup && step === "leaderboard";
-  const isSettings = isSetup && step === "settings";
   const outcomeKey = state?.lastOutcome
     ? `${state.player.age}-${state.lastOutcome.optionLabel}-${state.lastOutcome.outcomeText}`
     : "none";
@@ -619,7 +604,7 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
       style={showPlaying ? clubStyle(state?.player.club?.id) : undefined}
       className={cn(
         "mx-auto flex w-full min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden px-4",
-        (showPlaying || isMenu || isIdentity) && "matchday-shell",
+        "matchday-shell",
         showPlayShell
           ? "max-w-[88rem] gap-2 overflow-y-auto py-2 sm:gap-3 sm:py-3 lg:overflow-hidden"
           : showSummary
@@ -644,40 +629,30 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
         <header className="flex shrink-0 flex-col gap-2">
           <div className="flex items-center justify-between">
             {!isMenu ? (
-              <Button variant="ghost" onClick={handleGoMenu} className="px-0 text-xs">
+              <button
+                type="button"
+                onClick={handleGoMenu}
+                className="md-label min-h-10 text-sm text-(--color-text-muted) transition-colors hover:text-(--color-text) focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none"
+              >
                 ← Menu
-              </Button>
+              </button>
             ) : (
               <span />
             )}
             <ThemeToggle />
           </div>
-          {isIdentity ? (
+          {step === "menu" ? null : (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <h1 className="md-heading text-3xl text-(--color-text) sm:text-[2.875rem] sm:leading-none">
-                Crea la tua identità
+                {SETUP_HEADINGS[step].title}
               </h1>
-              <span className="md-fill md-slant md-label py-1 pr-6 pl-2.5 text-[15px]">
-                Passo 2 di 2
-              </span>
-            </div>
-          ) : isMenu ? null : (
-            <div className="text-center">
-              <p className="font-display text-xs tracking-[0.25em] gold-metal-text">
-                My Road - L&apos;Ascesa
-              </p>
-              <h1 className="font-display text-2xl text-(--color-text) sm:text-3xl">
-                {isArchive
-                    ? "Le mie carriere"
-                    : isLeaderboard
-                      ? "Classifica"
-                      : isSettings
-                        ? "Impostazioni"
-                        : "Costruisci la tua carriera da calciatore"}
-              </h1>
+              {SETUP_HEADINGS[step].tag ? (
+                <span className="md-fill md-slant md-label py-1 pr-6 pl-2.5 text-[15px]">
+                  {SETUP_HEADINGS[step].tag}
+                </span>
+              ) : null}
             </div>
           )}
-          {step === "speed" ? <SetupStepDots current={step} /> : null}
         </header>
       )}
 
@@ -701,7 +676,7 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
           ) : null}
 
           {!showPlaying && step === "settings" ? (
-            <Card key="step-settings" className="animate-step-in flex flex-col gap-4 p-5 sm:p-7">
+            <div key="step-settings" className="animate-step-in">
               <SettingsPanel
                 volume={volume}
                 muted={muted}
@@ -712,23 +687,23 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
                 deviceId={deviceId}
                 onBack={handleGoMenu}
               />
-            </Card>
+            </div>
           ) : null}
 
           {!showPlaying && step === "speed" ? (
-            <Card key="step-speed" className="animate-step-in flex flex-col gap-4 p-5 sm:p-7">
+            <div key="step-speed" className="animate-step-in flex flex-col gap-4">
               <SpeedSelect onSelect={handleSpeedSelected} />
-              <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+              <div className="flex flex-wrap gap-2">
                 {archiveEntries.length > 0 ? (
-                  <Button variant="ghost" onClick={handleShowArchive} className="self-center text-xs">
+                  <MdButton variant="outline" onClick={handleShowArchive}>
                     Le mie carriere
-                  </Button>
+                  </MdButton>
                 ) : null}
-                <Button variant="ghost" onClick={handleShowLeaderboard} className="self-center text-xs">
+                <MdButton variant="outline" onClick={handleShowLeaderboard}>
                   Classifica
-                </Button>
+                </MdButton>
               </div>
-            </Card>
+            </div>
           ) : null}
 
           {!showPlaying && step === "identity" ? (
@@ -743,19 +718,19 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
           ) : null}
 
           {!showPlaying && step === "archive" ? (
-            <Card key="step-archive" className="animate-step-in p-5 sm:p-7">
+            <div key="step-archive" className="animate-step-in">
               <CareerArchive
                 entries={archiveEntries}
                 onBack={handleBackFromArchive}
                 onContinueAsCoach={onCoachCareer}
               />
-            </Card>
+            </div>
           ) : null}
 
           {!showPlaying && step === "leaderboard" ? (
-            <Card key="step-leaderboard" className="animate-step-in p-5 sm:p-7">
+            <div key="step-leaderboard" className="animate-step-in">
               <Leaderboard onBack={handleBackFromArchive} />
-            </Card>
+            </div>
           ) : null}
 
           {showPlayShell && state ? (

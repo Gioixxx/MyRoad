@@ -14,9 +14,9 @@ import {
 import { ARCHETYPE_LABELS } from "@/lib/career/traits";
 import { AWARD_LABELS } from "@/lib/career/award-labels";
 import { COACH_AWARD_LABELS } from "@/lib/coach-career/coach-satisfaction";
-import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { CountryFlag } from "./CountryFlag";
+import { MdButton } from "./MdButton";
 
 function awardLabelFor(type: string, track: LeaderboardTrack): string {
   if (track === "coach") return COACH_AWARD_LABELS[type as CoachAwardType] ?? type;
@@ -37,6 +37,8 @@ const SAVINGS_FORMATTER = new Intl.NumberFormat("it-IT", {
 });
 
 type Status = "loading" | "error" | "ready";
+
+const CHIP_CLASS = "md-label px-1.5 py-0.5 text-[11px] tracking-[0.06em]";
 
 export function Leaderboard({ onBack }: LeaderboardProps) {
   const [track, setTrack] = useState<LeaderboardTrack>("player");
@@ -65,68 +67,81 @@ export function Leaderboard({ onBack }: LeaderboardProps) {
   }, [track, configured, load]);
 
   return (
-    <div className="flex min-w-0 flex-col items-center gap-5 text-center">
-      <div>
-        <p className="font-display text-sm tracking-[0.2em] gold-metal-text">Globale</p>
-        <h2 className="font-display text-2xl text-(--color-text)">Classifica</h2>
-        <p className="text-xs text-(--color-text-muted)">Top {DEFAULT_LIMIT}</p>
-      </div>
-
+    <div className="flex min-w-0 flex-col gap-5">
       {!configured ? (
-        <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-(--color-border) px-6 py-8 text-center">
-          <TrophyIcon size={20} aria-hidden="true" className="text-(--color-text-muted)/60" />
+        <div className="md-panel flex flex-col items-center gap-1.5 px-6 py-10 text-center">
+          <TrophyIcon size={22} aria-hidden="true" className="text-(--color-text-muted)/60" />
           <p className="text-sm text-(--color-text-muted)">Classifica non disponibile in questa build.</p>
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap justify-center gap-2">
-            {TRACKS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTrack(t)}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-semibold tracking-wide uppercase transition-colors",
-                  t === track
-                    ? "border-(--color-accent) bg-(--color-accent)/15 text-(--color-accent)"
-                    : "border-(--color-border) text-(--color-text-muted) hover:text-(--color-text)",
-                )}
-              >
-                {LEADERBOARD_TRACK_LABELS[t]}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div role="group" aria-label="Pista della classifica" className="grid grid-cols-2 gap-1.5 sm:w-80">
+              {TRACKS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={t === track}
+                  onClick={() => setTrack(t)}
+                  className={cn(
+                    "md-heading min-h-12 px-4 text-[1.375rem] transition-colors duration-150",
+                    "focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none",
+                    t === track
+                      ? "md-fill md-slant"
+                      : "bg-(--color-text)/6 text-(--color-text) hover:bg-(--color-text)/10",
+                  )}
+                >
+                  {LEADERBOARD_TRACK_LABELS[t]}
+                </button>
+              ))}
+            </div>
+            <p className="md-label text-sm text-(--color-text-muted)">Top {DEFAULT_LIMIT}</p>
           </div>
 
-          <div className="w-full min-w-0 chalk-panel rounded-xl text-left">
+          <section aria-label="Classifica" className="flex min-w-0 flex-col">
+            <h2 className="md-heading bg-(--color-text) px-3.5 py-2.5 text-[1.375rem] text-(--color-background)">
+              {LEADERBOARD_TRACK_LABELS[track]}
+            </h2>
             {status === "loading" ? (
-              <p className="px-3 py-8 text-center text-sm text-(--color-text-muted)">
+              <p className="bg-(--color-surface) px-3 py-8 text-center text-sm text-(--color-text-muted)">
                 Carico la classifica…
               </p>
             ) : status === "error" ? (
-              <div className="flex flex-col items-center gap-2 px-3 py-8 text-center">
+              <div className="flex flex-col items-center gap-3 bg-(--color-surface) px-3 py-8 text-center">
                 <p className="text-sm text-(--color-text-muted)">Impossibile caricare la classifica.</p>
-                <Button variant="secondary" onClick={() => load(track)} className="text-xs">
+                <MdButton variant="outline" onClick={() => load(track)}>
                   Riprova
-                </Button>
+                </MdButton>
               </div>
             ) : entries.length === 0 ? (
-              <p className="px-3 py-8 text-center text-sm text-(--color-text-muted)">
+              <p className="bg-(--color-surface) px-3 py-8 text-center text-sm text-(--color-text-muted)">
                 Nessun punteggio pubblicato ancora. Sii il primo!
               </p>
             ) : (
-              <ul className="divide-y divide-(--color-border)">
+              <ol>
                 {entries.map((entry, i) => {
                   const country = countries.find((c) => c.name === entry.nationality);
                   const isExpanded = expandedId === entry.id;
                   const hasDetail = entry.trophyBreakdown.length > 0 || entry.awardBreakdown.length > 0;
                   return (
-                    <li key={entry.id} className="flex flex-col gap-2 px-3 py-2.5 odd:bg-(--color-surface-raised)/40">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+                    <li
+                      key={entry.id}
+                      className={cn(
+                        "flex flex-col gap-2 border-l-4 bg-(--color-surface) px-3 py-3 even:bg-(--color-surface-raised)/60 sm:px-3.5",
+                        i < 3 ? "border-(--club-primary)" : "border-(--color-text)/15",
+                      )}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            "md-heading w-8 shrink-0 text-center text-3xl leading-none",
+                            i < 3 ? "text-(--color-accent)" : "text-(--color-text-muted)",
+                          )}
+                        >
+                          {i + 1}
+                        </span>
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <div className="flex min-w-0 items-center gap-2">
-                            <span className="w-5 shrink-0 text-right text-xs font-semibold text-(--color-text-muted) tabular-nums">
-                              {i + 1}
-                            </span>
                             {country ? (
                               <CountryFlag
                                 code={country.code}
@@ -135,52 +150,49 @@ export function Leaderboard({ onBack }: LeaderboardProps) {
                                 size={16}
                               />
                             ) : null}
-                            <span className="min-w-0 flex-1 truncate font-semibold text-(--color-text) sm:flex-initial">
+                            <span className="md-heading min-w-0 truncate text-xl leading-none text-(--color-text) normal-case!">
                               {entry.nickname}
                             </span>
                           </div>
-                          <div className="flex flex-wrap items-center gap-1.5 pl-7 sm:pl-0">
-                            <span className="shrink-0 text-[11px] text-(--color-text-muted)">
-                              {entry.lastName.toUpperCase()}
-                            </span>
-                            <span className="shrink-0 rounded bg-(--color-surface-raised) px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-(--color-text-muted) uppercase">
-                              {entry.roleLabel}
-                            </span>
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-(--color-text-muted)">
+                            <span>{entry.lastName.toUpperCase()}</span>
+                            <span className={`${CHIP_CLASS} bg-(--color-text)/8`}>{entry.roleLabel}</span>
                             {entry.archetypeId ? (
-                              <span className="shrink-0 rounded bg-(--color-surface-raised) px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-(--color-text-muted) uppercase">
+                              <span className={`${CHIP_CLASS} bg-(--color-accent)/15 text-(--color-accent)`}>
                                 {ARCHETYPE_LABELS[entry.archetypeId]}
                               </span>
                             ) : null}
                           </div>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5 pl-7 sm:pl-0">
-                          <div className="flex flex-col items-end">
-                            <p className="font-display text-sm leading-none text-(--color-accent)">
-                              {entry.careerScore.toLocaleString("it-IT")}
-                            </p>
-                            <p className="text-[11px] text-(--color-text-muted)">
-                              {entry.peakRating} · {entry.trophyCount}{" "}
-                              {entry.trophyCount === 1 ? "trofeo" : "trofei"} ·{" "}
-                              {SAVINGS_FORMATTER.format(entry.finalSavingsEur)}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setExpandedId(isExpanded ? null : entry.id)}
-                            aria-expanded={isExpanded}
-                            aria-label={isExpanded ? "Nascondi dettaglio trofei" : "Mostra dettaglio trofei"}
-                            className="shrink-0 rounded-full p-1 text-(--color-text-muted) transition-colors hover:text-(--color-text)"
-                          >
-                            <ChevronDown
-                              size={16}
-                              aria-hidden="true"
-                              className={cn("transition-transform", isExpanded && "rotate-180")}
-                            />
-                          </button>
+                        <div className="flex shrink-0 flex-col items-end">
+                          <p className="md-heading text-2xl leading-none text-(--color-accent) sm:text-3xl">
+                            {entry.careerScore.toLocaleString("it-IT")}
+                          </p>
+                          <p className="text-right text-[11px] text-(--color-text-muted)">
+                            {entry.peakRating} · {entry.trophyCount}{" "}
+                            {entry.trophyCount === 1 ? "trofeo" : "trofei"}
+                            <span className="hidden sm:inline">
+                              {" "}
+                              · {SAVINGS_FORMATTER.format(entry.finalSavingsEur)}
+                            </span>
+                          </p>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedId(isExpanded ? null : entry.id)}
+                          aria-expanded={isExpanded}
+                          aria-label={isExpanded ? "Nascondi dettaglio trofei" : "Mostra dettaglio trofei"}
+                          className="flex size-9 shrink-0 items-center justify-center text-(--color-text-muted) transition-colors hover:text-(--color-text) focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none"
+                        >
+                          <ChevronDown
+                            size={18}
+                            aria-hidden="true"
+                            className={cn("transition-transform", isExpanded && "rotate-180")}
+                          />
+                        </button>
                       </div>
                       {isExpanded ? (
-                        <div className="flex flex-col gap-2 border-t border-(--color-border) pt-2 pl-7 text-xs">
+                        <div className="flex flex-col gap-2 border-t border-(--color-border) pt-2 pl-11 text-sm">
                           {!hasDetail ? (
                             <p className="text-(--color-text-muted)">
                               Dettaglio non disponibile per questa pubblicazione.
@@ -189,8 +201,8 @@ export function Leaderboard({ onBack }: LeaderboardProps) {
                             <>
                               {entry.trophyBreakdown.length > 0 ? (
                                 <div>
-                                  <p className="mb-1 font-semibold text-(--color-text)">Trofei</p>
-                                  <ul className="flex flex-wrap gap-x-3 gap-y-1 text-(--color-text-muted)">
+                                  <p className="md-label mb-1 text-xs text-(--color-text-muted)">Trofei</p>
+                                  <ul className="flex flex-wrap gap-x-3 gap-y-1 text-(--color-text)">
                                     {entry.trophyBreakdown.map((t) => (
                                       <li key={t.competition}>
                                         {t.count}× {t.competition}
@@ -201,8 +213,8 @@ export function Leaderboard({ onBack }: LeaderboardProps) {
                               ) : null}
                               {entry.awardBreakdown.length > 0 ? (
                                 <div>
-                                  <p className="mb-1 font-semibold text-(--color-text)">Premi</p>
-                                  <ul className="flex flex-wrap gap-x-3 gap-y-1 text-(--color-text-muted)">
+                                  <p className="md-label mb-1 text-xs text-(--color-text-muted)">Premi</p>
+                                  <ul className="flex flex-wrap gap-x-3 gap-y-1 text-(--color-text)">
                                     {entry.awardBreakdown.map((a) => (
                                       <li key={a.type}>
                                         {a.count}× {awardLabelFor(a.type, track)}
@@ -218,15 +230,15 @@ export function Leaderboard({ onBack }: LeaderboardProps) {
                     </li>
                   );
                 })}
-              </ul>
+              </ol>
             )}
-          </div>
+          </section>
         </>
       )}
 
-      <Button variant="secondary" onClick={onBack}>
+      <MdButton variant="outline" onClick={onBack} className="self-start">
         Torna
-      </Button>
+      </MdButton>
     </div>
   );
 }
