@@ -7,13 +7,13 @@ import type { CoachAward } from "@/types/coach";
 import { COACH_AWARD_LABELS } from "@/lib/coach-career/coach-satisfaction";
 import { usePrefersReducedMotion } from "@/hooks/useMotion";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/Button";
 import { ClubCrest } from "@/components/features/career/ClubCrest";
 import { CompetitionBadge } from "@/components/features/career/CompetitionBadge";
 import { TrophyImage } from "@/components/features/career/TrophyImage";
+import { MdButton } from "@/components/features/career/MdButton";
 
 /**
- * Mirror strutturale di `MomentOverlay.tsx` (calciatore) — stesso shell visivo (chalk-panel,
+ * Mirror strutturale di `MomentOverlay.tsx` (calciatore) — stesso shell visivo (pannello Matchday,
  * confetti, focus trap, auto-dismiss), ma tipizzato su un union di moment allenatore-specifici,
  * mai sui tipi del calciatore. Duplicazione deliberata: stesso principio già seguito per l'intero
  * dominio allenatore ("dominio e orchestrazione completamente paralleli", vedi piano di design) —
@@ -175,7 +175,7 @@ export function CoachMomentOverlay({ moment, onContinue }: CoachMomentOverlayPro
     title = COACH_AWARD_LABELS[moment.award.type];
     detail = moment.award.club ? `${moment.award.club.name} · ${moment.award.age} anni` : `${moment.award.age} anni`;
     visual = (
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-ovr-gold)/20 text-(--color-accent)">
+      <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-ovr-gold)/20 text-(--color-accent)">
         <AwardIcon size={40} aria-hidden="true" />
       </span>
     );
@@ -186,7 +186,7 @@ export function CoachMomentOverlay({ moment, onContinue }: CoachMomentOverlayPro
     visual = (
       <span className="flex items-center justify-center gap-3">
         <ClubCrest crestUrl={moment.crestUrl} clubName={moment.clubName} size={72} />
-        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-success)/20 text-(--color-success)">
+        <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-success)/20 text-(--color-success)">
           <TrendingUp size={40} aria-hidden="true" />
         </span>
       </span>
@@ -198,7 +198,7 @@ export function CoachMomentOverlay({ moment, onContinue }: CoachMomentOverlayPro
     visual = (
       <span className="flex items-center justify-center gap-3">
         <ClubCrest crestUrl={moment.crestUrl} clubName={moment.clubName} size={72} />
-        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-error)/20 text-(--color-error)">
+        <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-error)/20 text-(--color-error)">
           <TrendingDown size={40} aria-hidden="true" />
         </span>
       </span>
@@ -208,7 +208,7 @@ export function CoachMomentOverlay({ moment, onContinue }: CoachMomentOverlayPro
     title = "Esonerato";
     detail = `Il ${moment.clubName} ti solleva dall'incarico. Torni libero sul mercato.`;
     visual = (
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-error)/20 text-(--color-error)">
+      <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-error)/20 text-(--color-error)">
         <DoorOpen size={40} aria-hidden="true" />
       </span>
     );
@@ -217,7 +217,7 @@ export function CoachMomentOverlay({ moment, onContinue }: CoachMomentOverlayPro
     title = moment.label;
     detail = "Hai raggiunto l'obiettivo della società per questa stagione.";
     visual = (
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-success)/20 text-(--color-success)">
+      <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-success)/20 text-(--color-success)">
         <Target size={40} aria-hidden="true" />
       </span>
     );
@@ -253,28 +253,35 @@ export function CoachMomentOverlay({ moment, onContinue }: CoachMomentOverlayPro
       <div
         data-testid="coach-moment-panel"
         className={cn(
-          "animate-moment-in relative z-2 chalk-panel flex w-full max-w-md flex-col items-center gap-5 rounded-2xl border-2 p-8 text-center shadow-2xl sm:p-10",
-          isNegativeMoment ? "border-(--color-error)/60" : "border-(--color-accent)/60",
+          "md-panel animate-moment-in relative z-2 flex w-full max-w-md flex-col items-center gap-5 border-t-4 px-6 pt-8 pb-10 text-center shadow-2xl sm:px-10",
+          isNegativeMoment ? "border-t-(--color-error)" : "border-t-(--club-primary)",
         )}
         onMouseEnter={pauseDismissTimer}
         onMouseLeave={resumeDismissTimer}
       >
-        <p className="font-display text-sm tracking-[0.25em] gold-metal-text">{eyebrow}</p>
+        <p
+          className={cn(
+            "md-slant md-label py-1 pr-7 pl-3 text-sm",
+            isNegativeMoment ? "bg-(--color-error) text-white" : "md-fill",
+          )}
+        >
+          {eyebrow}
+        </p>
         <div className="flex items-center justify-center">{visual}</div>
-        <h2 id={titleId} className="font-display text-2xl text-(--color-text) sm:text-3xl">
+        <h2 id={titleId} className="md-heading text-3xl leading-none text-(--color-text) sm:text-4xl">
           {title}
         </h2>
-        {detail ? <p className="text-sm text-(--color-text-muted)">{detail}</p> : null}
-        <Button ref={continueRef} onClick={onContinue} className="mt-1 w-full sm:w-auto">
+        {detail ? <p className="text-base text-(--color-text-muted)">{detail}</p> : null}
+        <MdButton ref={continueRef} onClick={onContinue} className="mt-1 w-full sm:w-auto">
           Continua
-        </Button>
+        </MdButton>
         {!prefersReducedMotion ? (
           <div
             aria-hidden="true"
             className={cn(
-              "absolute inset-x-6 bottom-3 h-1 origin-left rounded-full animate-moment-timer",
+              "absolute inset-x-0 bottom-0 h-1.5 origin-left animate-moment-timer",
               isAutoDismissPaused && "moment-timer-paused",
-              isNegativeMoment ? "bg-(--color-error)/70" : "bg-(--color-accent)/70",
+              isNegativeMoment ? "bg-(--color-error)" : "bg-(--club-primary)",
             )}
             style={{ animationDuration: `${AUTO_DISMISS_MS}ms` }}
           />

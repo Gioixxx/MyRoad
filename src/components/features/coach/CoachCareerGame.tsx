@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ArchivedCareer, GameSpeed } from "@/types/career";
-import type { ArchivedCoachCareer, CoachDecision, CoachIdentity } from "@/types/coach";
+import type { ArchivedCoachCareer, Coach, CoachDecision, CoachIdentity } from "@/types/coach";
 import { useCoachCareerGame, type CoachCycleOutcomeSummary } from "@/hooks/useCoachCareerGame";
 import { useLeaderboardSettings } from "@/hooks/useLeaderboardSettings";
 import { seedCoachFromArchivedCareer } from "@/lib/coach-career/bridge";
@@ -16,11 +16,11 @@ import { checkNicknameAvailable, isLeaderboardConfigured, submitCoachCareerRank 
 import { isValidNickname } from "@/lib/leaderboard/settings";
 import type { PublishStatus } from "@/lib/leaderboard/types";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { NationalitySelect } from "@/components/features/career/NationalitySelect";
 import { ClubCrest } from "@/components/features/career/ClubCrest";
+import { MdButton } from "@/components/features/career/MdButton";
+import { clubStyle } from "@/components/features/career/club-style";
 import { CoachArchive } from "./CoachArchive";
 import { CoachHistoryTable } from "./CoachHistoryTable";
 import { buildCoachMoments, CoachMomentOverlay, type CoachMoment } from "./CoachMomentOverlay";
@@ -37,6 +37,10 @@ const TACTICAL_SYSTEMS: TacticalSystem[] = ["possesso", "pressing", "contropiede
 const DEFAULT_SPEED: GameSpeed = "normal";
 
 type NicknameAvailability = "idle" | "checking" | "available" | "taken" | "unknown";
+
+const FIELD_LABEL = "md-label text-sm text-(--color-text-muted)";
+const SCOREBOARD_LINK =
+  "md-label min-h-10 px-2 text-xs text-(--color-text-muted) transition-colors hover:text-(--color-text) focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none";
 
 function CoachIdentityStep({
   seedEntry,
@@ -88,128 +92,157 @@ function CoachIdentityStep({
   }
 
   return (
-    <Card className="animate-step-in flex flex-col gap-4 p-5 sm:p-7">
-      <div>
-        <p className="font-display text-sm tracking-[0.2em] gold-metal-text">Nuovo incarico</p>
-        <h2 className="font-display text-2xl text-(--color-text)">Crea il tuo profilo da allenatore</h2>
+    <div className="animate-step-in flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="md-label min-h-10 text-sm text-(--color-text-muted) transition-colors hover:text-(--color-text) focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none"
+        >
+          ← Menu
+        </button>
+        <ThemeToggle />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="md-heading text-3xl text-(--color-text) sm:text-[2.875rem] sm:leading-none">
+          Crea il tuo profilo da allenatore
+        </h1>
+        <span className="md-fill md-slant md-label py-1 pr-6 pl-2.5 text-[15px]">Nuovo incarico</span>
+      </div>
+
+      <div className="md-panel flex max-w-3xl flex-col gap-5 p-4 sm:p-6">
         {seedEntry ? (
-          <p className="mt-1 text-xs text-(--color-text-muted)">
-            Continui la carriera di {seedEntry.lastName.toUpperCase()}, ex calciatore: patrimonio e popolarità
-            ereditati, prima panchina con qualche credito in più.
+          <p className="border-l-4 border-(--club-primary) bg-(--color-text)/4 px-3.5 py-2.5 text-sm text-(--color-text-muted)">
+            Continui la carriera di <strong className="text-(--color-text)">{seedEntry.lastName.toUpperCase()}</strong>,
+            ex calciatore: patrimonio e popolarità ereditati, prima panchina con qualche credito in più.
           </p>
         ) : null}
-      </div>
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-(--color-text-muted)">Cognome</span>
-        <input
-          value={lastName}
-          onChange={(e) => setLastName(e.target.value)}
-          placeholder="Es. Bianchi"
-          className="input-recessed rounded-md px-3 py-2 text-sm"
-        />
-      </label>
-
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-(--color-text-muted)">Nazionalità</span>
-        <NationalitySelect value={nationality} onChange={setNationality} />
-      </label>
-
-      {needsNickname ? (
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-(--color-text-muted)">Nickname (classifica globale)</span>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="coach-last-name" className={FIELD_LABEL}>
+            Cognome
+          </label>
           <input
-            value={nickname}
-            onChange={(e) => {
-              onNicknameChange(e.target.value);
-              setNicknameAvailability("idle");
-              setNicknameError(undefined);
-            }}
-            onBlur={handleNicknameBlur}
-            maxLength={20}
-            placeholder="Es. Mister99"
-            className="input-recessed rounded-md px-3 py-2 text-sm"
+            id="coach-last-name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            placeholder="Es. Bianchi"
+            className="md-input w-full px-3.5 text-base"
           />
-          {nicknameError ? <p className="text-xs text-(--color-error)">{nicknameError}</p> : null}
-          {!nicknameError && nicknameAvailability === "checking" ? (
-            <p className="text-xs text-(--color-text-muted)">Controllo disponibilità…</p>
-          ) : null}
-          {!nicknameError && nicknameAvailability === "taken" ? (
-            <p className="text-xs text-(--color-error)">Nickname già in uso da un altro giocatore.</p>
-          ) : null}
-          {!nicknameError && nicknameAvailability === "available" ? (
-            <p className="text-xs text-(--color-success)">Nickname disponibile.</p>
-          ) : null}
-        </label>
-      ) : null}
-
-      <fieldset className="flex flex-col gap-1.5 text-sm">
-        <legend className="text-(--color-text-muted)">Identità tattica di partenza</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {TACTICAL_SYSTEMS.map((system) => (
-            <button
-              key={system}
-              type="button"
-              onClick={() => setPreferredSystem(system)}
-              className={cn(
-                "rounded-md border border-(--color-border) px-3 py-2 text-left text-sm transition-colors",
-                system === preferredSystem
-                  ? "border-(--color-accent) bg-(--color-surface-raised) font-semibold"
-                  : "hover:border-(--color-accent)/50",
-              )}
-            >
-              {TACTICAL_SYSTEM_LABELS[system]}
-            </button>
-          ))}
         </div>
-      </fieldset>
 
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" onClick={onBack} className="px-0 text-xs">
-            ← Menu
-          </Button>
-          {onShowArchive ? (
-            <Button variant="ghost" onClick={onShowArchive} className="px-0 text-xs">
-              Le mie carriere
-            </Button>
-          ) : null}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="coach-nationality" className={FIELD_LABEL}>
+            Nazionalità
+          </label>
+          <NationalitySelect
+            id="coach-nationality"
+            value={nationality}
+            onChange={setNationality}
+            className="md-input px-3.5 text-base"
+          />
         </div>
-        <Button disabled={!canSubmit} onClick={handleSubmit}>
-          Inizia la carriera
-        </Button>
+
+        {needsNickname ? (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="coach-nickname" className={FIELD_LABEL}>
+              Nickname (classifica globale)
+            </label>
+            <input
+              id="coach-nickname"
+              value={nickname}
+              onChange={(e) => {
+                onNicknameChange(e.target.value);
+                setNicknameAvailability("idle");
+                setNicknameError(undefined);
+              }}
+              onBlur={handleNicknameBlur}
+              maxLength={20}
+              placeholder="Es. Mister99"
+              className="md-input w-full px-3.5 text-base"
+            />
+            {nicknameError ? <p className="text-xs text-(--color-error)">{nicknameError}</p> : null}
+            {!nicknameError && nicknameAvailability === "checking" ? (
+              <p className="text-xs text-(--color-text-muted)">Controllo disponibilità…</p>
+            ) : null}
+            {!nicknameError && nicknameAvailability === "taken" ? (
+              <p className="text-xs text-(--color-error)">Nickname già in uso da un altro giocatore.</p>
+            ) : null}
+            {!nicknameError && nicknameAvailability === "available" ? (
+              <p className="text-xs text-(--color-success)">Nickname disponibile.</p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <fieldset className="m-0 flex flex-col border-0 p-0">
+          <legend className={cn(FIELD_LABEL, "mb-1.5")}>Identità tattica di partenza</legend>
+          <div className="grid grid-cols-2 gap-1.5">
+            {TACTICAL_SYSTEMS.map((system) => {
+              const selected = system === preferredSystem;
+              return (
+                <button
+                  key={system}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setPreferredSystem(system)}
+                  className={cn(
+                    "md-heading min-h-12 text-xl transition-colors duration-150",
+                    "focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none",
+                    selected
+                      ? "md-fill md-slant"
+                      : "bg-(--color-text)/6 text-(--color-text) hover:bg-(--color-text)/10",
+                  )}
+                >
+                  {TACTICAL_SYSTEM_LABELS[system]}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       </div>
-    </Card>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <MdButton disabled={!canSubmit} onClick={handleSubmit}>
+          Inizia la carriera
+        </MdButton>
+        {onShowArchive ? (
+          <MdButton variant="outline" onClick={onShowArchive} className="min-h-14">
+            Le mie carriere
+          </MdButton>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
 function CoachDecisionPanel({ decision, onChoose }: { decision: CoachDecision; onChoose: (optionId: string) => void }) {
   return (
-    <div className="animate-step-in flex flex-col gap-4">
-      <div>
-        <p className="font-display text-sm tracking-[0.2em] gold-metal-text">{decision.title}</p>
-        <p className="text-sm text-(--color-text-muted)">{decision.description}</p>
+    <div className="animate-step-in flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-stretch gap-3">
+          <span className="md-slant md-fill w-3 shrink-0" aria-hidden="true" />
+          <p className="md-heading text-2xl leading-tight text-(--color-text) sm:text-3xl">{decision.title}</p>
+        </div>
+        <p className="text-base text-(--color-text-muted)">{decision.description}</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
         {decision.options.map((option) => (
           <button
             key={option.id}
             type="button"
             onClick={() => onChoose(option.id)}
             className={cn(
-              "flex flex-col items-start gap-1 rounded-lg border border-(--color-border) bg-(--color-surface-raised) p-4 text-left",
-              "transition-all duration-150 hover:-translate-y-0.5 hover:border-(--color-accent) hover:shadow-md",
+              "flex min-w-0 flex-col items-start gap-1.5 border-l-4 border-(--color-text)/20 bg-(--color-text)/5 p-4 text-left",
+              "transition-all duration-150 hover:translate-x-1 hover:border-(--club-primary) hover:bg-(--color-text)/10",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-glow)",
             )}
           >
             {option.club ? (
-              <span className="mb-1 flex items-center gap-2">
-                <ClubCrest crestUrl={option.club.crestUrl} clubName={option.club.name} size={20} />
-                <span className="text-sm font-semibold text-(--color-text)">{option.label}</span>
-              </span>
-            ) : (
-              <span className="text-sm font-semibold text-(--color-text)">{option.label}</span>
-            )}
+              <ClubCrest crestUrl={option.club.crestUrl} clubName={option.club.name} size={28} />
+            ) : null}
+            <span className="md-heading max-w-full text-xl leading-tight break-words text-(--color-text)">
+              {option.label}
+            </span>
             {option.hint ? <span className="text-xs text-(--color-text-muted)">{option.hint}</span> : null}
           </button>
         ))}
@@ -219,50 +252,114 @@ function CoachDecisionPanel({ decision, onChoose }: { decision: CoachDecision; o
 }
 
 function CoachOutcomeBanner({ outcome, onContinue }: { outcome: CoachCycleOutcomeSummary; onContinue: () => void }) {
+  const reputationAfter = outcome.reputationBefore + outcome.reputationDelta;
   return (
-    <Card className="animate-step-in flex flex-col gap-3 border-(--color-accent)/40 p-4 sm:p-5">
-      <div>
-        {outcome.seasonTitle ? (
-          <p className="font-display text-sm tracking-[0.2em] text-(--color-accent)">{outcome.seasonTitle.label}</p>
-        ) : (
-          <p className="font-display text-sm tracking-[0.2em] gold-metal-text">Esito</p>
-        )}
-        <p className="font-semibold text-(--color-text)">{outcome.optionLabel}</p>
+    <div className="md-panel animate-step-in flex flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-col items-start gap-2">
+        <p className="md-slant md-fill md-label py-1 pr-6 pl-3 text-xs">
+          {outcome.seasonTitle ? outcome.seasonTitle.label : "Esito"}
+        </p>
+        <p className="md-heading text-2xl text-(--color-text) sm:text-3xl">{outcome.optionLabel}</p>
         <p className="mt-1 text-sm text-(--color-text-muted)">{outcome.outcomeText}</p>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <p
-          className={cn(
-            "text-sm font-semibold",
-            outcome.reputationDelta > 0 && "text-(--color-success)",
-            outcome.reputationDelta < 0 && "text-(--color-error)",
-          )}
-        >
-          Reputazione {outcome.reputationDelta > 0 ? "+" : ""}
-          {outcome.reputationDelta}{" "}
-          <span className="font-normal text-(--color-text-muted)">
-            ({outcome.reputationBefore} → {outcome.reputationBefore + outcome.reputationDelta})
-          </span>
-        </p>
-
-        {outcome.popularityDelta !== 0 ? (
-          <p
-            className={cn(
-              "text-sm font-medium",
-              outcome.popularityDelta > 0 ? "text-(--color-success)" : "text-(--color-error)",
-            )}
-          >
-            Popolarità {outcome.popularityDelta > 0 ? "+" : ""}
-            {outcome.popularityDelta}
+      <div className="flex flex-wrap gap-1">
+        <div className="bg-(--color-surface-raised) px-4 py-2.5">
+          <p className="md-label text-xs text-(--color-text-muted)">Reputazione</p>
+          <p className="md-heading text-3xl leading-none text-(--color-text)">
+            {reputationAfter}{" "}
+            <span
+              className={cn(
+                "text-lg",
+                outcome.reputationDelta > 0 && "text-(--color-success)",
+                outcome.reputationDelta < 0 && "text-(--color-error)",
+                outcome.reputationDelta === 0 && "text-(--color-text-muted)",
+              )}
+            >
+              {outcome.reputationDelta > 0 ? "▲" : outcome.reputationDelta < 0 ? "▼" : "="}{" "}
+              {outcome.reputationDelta !== 0 ? Math.abs(outcome.reputationDelta) : ""}
+            </span>
           </p>
+        </div>
+        {outcome.popularityDelta !== 0 ? (
+          <div className="bg-(--color-surface-raised) px-4 py-2.5">
+            <p className="md-label text-xs text-(--color-text-muted)">Popolarità</p>
+            <p
+              className={cn(
+                "md-heading text-3xl leading-none",
+                outcome.popularityDelta > 0 ? "text-(--color-success)" : "text-(--color-error)",
+              )}
+            >
+              {outcome.popularityDelta > 0 ? "+" : ""}
+              {outcome.popularityDelta}
+            </p>
+          </div>
         ) : null}
       </div>
 
-      <Button onClick={onContinue} className="self-start">
+      <MdButton onClick={onContinue} className="self-start">
         Continua
-      </Button>
-    </Card>
+      </MdButton>
+    </div>
+  );
+}
+
+/** Barra "scoreboard" dell'allenatore: club, piazzamento, stagione, reputazione e comandi. */
+function CoachScoreboard({
+  coach,
+  onShowArchive,
+  onMenu,
+}: {
+  coach: Coach;
+  onShowArchive?: () => void;
+  onMenu: () => void;
+}) {
+  const lastStint = coach.clubHistory.at(-1);
+  const finish =
+    lastStint?.outcome.position !== undefined
+      ? `${lastStint.club.competitions.league} · ${lastStint.outcome.position}°`
+      : coach.club?.competitions.league;
+
+  return (
+    <header className="flex shrink-0 flex-wrap items-stretch gap-y-2 drop-shadow-lg">
+      <div className="md-slant flex min-w-0 items-center gap-2 bg-(--color-text) py-1.5 pr-7 pl-3 text-(--color-background)">
+        {coach.club ? <ClubCrest crestUrl={coach.club.crestUrl} clubName={coach.club.name} size={26} /> : null}
+        <span className="md-heading truncate text-xl sm:text-2xl">{coach.club?.name ?? "Svincolato"}</span>
+      </div>
+      {finish ? (
+        <div className="md-segment md-label -ml-3 hidden items-center bg-(--color-surface-raised) px-7 text-sm text-(--color-text) sm:flex">
+          {finish}
+        </div>
+      ) : null}
+      <div className="md-segment md-label -ml-3 hidden items-center bg-(--color-surface-raised) px-7 text-sm text-(--color-text-muted) md:flex">
+        Allenatore · {coach.age} anni
+      </div>
+      <div className="min-w-2 flex-1" />
+      <div className="md-segment md-fill flex items-center gap-2 py-1 pr-5 pl-7" aria-label={`Reputazione ${coach.reputation}`}>
+        <span className="md-label text-xs" aria-hidden="true">REP</span>
+        <span className="md-heading text-3xl leading-none" aria-hidden="true">{coach.reputation}</span>
+      </div>
+      <nav className="ml-2 flex items-center gap-1 sm:gap-2">
+        {onShowArchive ? (
+          <button type="button" onClick={onShowArchive} className={SCOREBOARD_LINK}>
+            Le mie carriere
+          </button>
+        ) : null}
+        <button type="button" onClick={onMenu} className={SCOREBOARD_LINK}>
+          Menu
+        </button>
+        <ThemeToggle />
+      </nav>
+    </header>
+  );
+}
+
+function CoachStat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="bg-(--color-surface-raised) px-3 py-2">
+      <p className="md-label text-[11px] text-(--color-text-muted)">{label}</p>
+      <p className="md-heading text-3xl leading-none text-(--color-text)">{value}</p>
+    </div>
   );
 }
 
@@ -403,6 +500,7 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
         coach={state.coach}
         onRestart={handleRestart}
         onShowArchive={freshArchive.length > 0 ? handleShowArchiveView : undefined}
+        onMenu={onBack}
         archive={freshArchive}
         publishStatus={publishStatus}
       />
@@ -419,7 +517,7 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
   const showOutcomeBanner = awaitingOutcome && !activeMoment && state.lastOutcome;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0">
+    <div style={clubStyle(coach.club?.id)} className="flex min-w-0 flex-1 flex-col gap-3 lg:min-h-0">
       {activeMoment ? (
         <CoachMomentOverlay
           key={`moment-${momentIndex}-${activeMoment.kind}`}
@@ -428,72 +526,59 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
         />
       ) : null}
 
-      <header className="flex shrink-0 items-center justify-between gap-4">
-        <p className="font-display text-lg tracking-[0.2em] gold-metal-text">ALLENATORE</p>
-        <div className="flex items-center gap-3">
-          {archiveEntries.length > 0 ? (
-            <Button variant="ghost" onClick={handleShowArchiveView} className="px-0 text-xs">
-              Le mie carriere
-            </Button>
-          ) : null}
-          <Button variant="ghost" onClick={onBack} className="px-0 text-xs">
-            ← Menu
-          </Button>
-          <ThemeToggle />
-        </div>
-      </header>
+      <CoachScoreboard
+        coach={coach}
+        onShowArchive={archiveEntries.length > 0 ? handleShowArchiveView : undefined}
+        onMenu={onBack}
+      />
 
       <div className="grid min-w-0 flex-1 gap-3 lg:min-h-0 lg:grid-cols-[20rem_1fr_16rem] lg:items-stretch xl:grid-cols-[23rem_1fr_18rem]">
         <div className="min-w-0 shrink-0 lg:max-h-full lg:overflow-y-auto">
-          <Card className="flex flex-col gap-2 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              {coach.club ? <ClubCrest crestUrl={coach.club.crestUrl} clubName={coach.club.name} size={28} /> : null}
-              <div>
-                <p className="flex flex-wrap items-center gap-1.5 font-semibold text-(--color-text)">
-                  {coach.lastName}
-                  {showArchetypeChip ? (
-                    <span className="rounded bg-(--color-accent)/15 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-(--color-accent) uppercase">
-                      Stile: {ARCHETYPE_LABELS[archetype.primary!]}
-                    </span>
-                  ) : null}
-                  {showRumorsChip ? (
-                    <span
-                      className="rounded bg-(--color-warning)/15 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-(--color-warning) uppercase"
-                      title="Girano voci poco lusinghiere sul tuo conto"
-                    >
-                      Rumors
-                    </span>
-                  ) : null}
-                </p>
-                <p className="text-xs text-(--color-text-muted)">
+          <div className="md-panel flex flex-col gap-3 p-4 sm:p-5">
+            <div className="flex items-center gap-3">
+              {coach.club ? <ClubCrest crestUrl={coach.club.crestUrl} clubName={coach.club.name} size={44} /> : null}
+              <div className="min-w-0">
+                <p className="md-heading truncate text-3xl leading-none text-(--color-text)">{coach.lastName}</p>
+                <p className="text-sm text-(--color-text-muted)">
                   {coach.club?.name ?? "Svincolato"} · {coach.age} anni
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-2 text-center text-xs text-(--color-text-muted)">
-              <div>
-                <p className="text-base font-semibold text-(--color-text)">{coach.reputation}</p>
-                <p>Reputazione</p>
+            {showArchetypeChip || showRumorsChip ? (
+              <div className="flex flex-wrap gap-1.5">
+                {showArchetypeChip ? (
+                  <span className="md-label bg-(--color-accent)/15 px-1.5 py-0.5 text-xs text-(--color-accent)">
+                    Stile: {ARCHETYPE_LABELS[archetype.primary!]}
+                  </span>
+                ) : null}
+                {showRumorsChip ? (
+                  <span
+                    className="md-label bg-(--color-warning)/15 px-1.5 py-0.5 text-xs text-(--color-warning)"
+                    title="Girano voci poco lusinghiere sul tuo conto"
+                  >
+                    Rumors
+                  </span>
+                ) : null}
               </div>
-              <div>
-                <p className="text-base font-semibold text-(--color-text)">{coach.boardConfidence}</p>
-                <p>Fiducia società</p>
-              </div>
-              <div>
-                <p className="text-base font-semibold text-(--color-text)">{coach.popularity}</p>
-                <p>Popolarità</p>
-              </div>
+            ) : null}
+            <div className="grid grid-cols-3 gap-1">
+              <CoachStat label="Reputazione" value={coach.reputation} />
+              <CoachStat label="Fiducia" value={coach.boardConfidence} />
+              <CoachStat label="Popolarità" value={coach.popularity} />
             </div>
             {coach.currentObjective ? (
-              <p className="text-xs text-(--color-text-muted)">Obiettivo: {coach.currentObjective.label}</p>
+              <div className="border-l-4 border-(--club-primary) bg-(--color-text)/4 px-3 py-2">
+                <p className="md-label text-xs text-(--color-text-muted)">Obiettivo della società</p>
+                <p className="text-sm text-(--color-text)">{coach.currentObjective.label}</p>
+              </div>
             ) : null}
             {coach.relations.length > 0 ? (
-              <div className="flex flex-col gap-1.5 border-t border-(--color-border) pt-2">
+              <div className="flex flex-col gap-1.5 border-t border-(--color-border) pt-3">
                 <div className="flex flex-wrap gap-1.5">
                   {coach.relations.map((rel) => (
                     <span
                       key={rel.id}
-                      className="rounded bg-(--color-surface-raised) px-1.5 py-0.5 text-[11px] text-(--color-text-muted)"
+                      className="md-label bg-(--color-text)/6 px-1.5 py-0.5 text-xs text-(--color-text-muted)"
                       title={`${rel.name} · ${COACH_RELATION_HINTS[rel.id]}`}
                       aria-label={`${COACH_RELATION_LABELS[rel.id]} ${formatAffinity(rel.affinity)}. ${COACH_RELATION_HINTS[rel.id]}`}
                     >
@@ -508,7 +593,7 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
                 </p>
               </div>
             ) : null}
-          </Card>
+          </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
@@ -516,17 +601,15 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
             {showOutcomeBanner && state.lastOutcome ? (
               <CoachOutcomeBanner outcome={state.lastOutcome} onContinue={handleOutcomeContinue} />
             ) : !awaitingOutcome && state.currentDecision ? (
-              <Card className="p-4 shadow-lg shadow-black/5 sm:p-5">
+              <div className="md-panel p-4 sm:p-5">
                 <CoachDecisionPanel decision={state.currentDecision} onChoose={handleChoose} />
-              </Card>
+              </div>
             ) : null}
           </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-2 lg:min-h-0 lg:max-h-full">
-          <p className="shrink-0 font-display text-sm tracking-[0.15em] text-(--color-text-muted) uppercase">
-            Storico
-          </p>
+          <p className="md-heading shrink-0 bg-(--color-text) px-3 py-2 text-lg text-(--color-background)">Storico</p>
           <div className="min-w-0 flex-1 overflow-y-auto lg:min-h-0">
             {coach.clubHistory.length > 0 ? <CoachHistoryTable coach={coach} compact /> : null}
           </div>

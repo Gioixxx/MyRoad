@@ -8,12 +8,11 @@ import { PLAY_STYLE_LABELS } from "@/lib/career/playstyles";
 import { getMilestoneCopy } from "@/lib/career/milestone-labels";
 import { usePrefersReducedMotion } from "@/hooks/useMotion";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/Button";
 import { AwardBadge } from "./AwardBadge";
 import { ClubCrest } from "./ClubCrest";
 import { CompetitionBadge } from "./CompetitionBadge";
 import { TrophyImage } from "./TrophyImage";
-import { OvrBadge } from "./OvrBadge";
+import { MdButton } from "./MdButton";
 
 export type CareerMoment =
   | { kind: "trophy"; trophy: Trophy }
@@ -184,7 +183,7 @@ export function MomentOverlay({ moment, onContinue }: MomentOverlayProps) {
     visual = (
       <span className="flex items-center justify-center gap-3">
         <ClubCrest crestUrl={moment.crestUrl} clubName={moment.clubName} size={72} />
-        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-error)/20 text-(--color-error)">
+        <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-error)/20 text-(--color-error)">
           <TrendingDown size={40} aria-hidden="true" />
         </span>
       </span>
@@ -194,13 +193,18 @@ export function MomentOverlay({ moment, onContinue }: MomentOverlayProps) {
     eyebrow = "Traguardo";
     title = copy.title;
     detail = copy.detail;
-    visual = <OvrBadge ovr={moment.ovr} size="lg" className="shadow-lg" />;
+    visual = (
+      <span className="md-segment md-fill flex items-center gap-2.5 py-2 pr-8 pl-10 shadow-lg">
+        <span className="md-label text-base">OVR</span>
+        <span className="md-heading text-6xl leading-none">{moment.ovr}</span>
+      </span>
+    );
   } else if (moment.kind === "playstyle") {
     eyebrow = "Stile di gioco";
     title = PLAY_STYLE_LABELS[moment.playStyleId];
     detail = "Hai sviluppato un tratto distintivo che ti rende unico in campo.";
     visual = (
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-ovr-gold)/20 text-(--color-accent)">
+      <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-ovr-gold)/20 text-(--color-accent)">
         <Sparkles size={40} aria-hidden="true" />
       </span>
     );
@@ -209,7 +213,7 @@ export function MomentOverlay({ moment, onContinue }: MomentOverlayProps) {
     title = moment.label;
     detail = "Hai completato l'obiettivo di questa stagione.";
     visual = (
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-success)/20 text-(--color-success)">
+      <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-success)/20 text-(--color-success)">
         <Target size={40} aria-hidden="true" />
       </span>
     );
@@ -218,7 +222,7 @@ export function MomentOverlay({ moment, onContinue }: MomentOverlayProps) {
     title = "Convocato in nazionale!";
     detail = "Hai ricevuto la chiamata del CT.";
     visual = (
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-(--color-accent)/20 text-(--color-accent)">
+      <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-accent)/20 text-(--color-accent)">
         <Flag size={40} aria-hidden="true" />
       </span>
     );
@@ -254,28 +258,35 @@ export function MomentOverlay({ moment, onContinue }: MomentOverlayProps) {
       <div
         data-testid="moment-panel"
         className={cn(
-          "animate-moment-in relative z-2 chalk-panel flex w-full max-w-md flex-col items-center gap-5 rounded-2xl border-2 p-8 text-center shadow-2xl sm:p-10",
-          isNegativeMoment ? "border-(--color-error)/60" : "border-(--color-accent)/60",
+          "md-panel animate-moment-in relative z-2 flex w-full max-w-md flex-col items-center gap-5 border-t-4 px-6 pt-8 pb-10 text-center shadow-2xl sm:px-10",
+          isNegativeMoment ? "border-t-(--color-error)" : "border-t-(--club-primary)",
         )}
         onMouseEnter={pauseDismissTimer}
         onMouseLeave={resumeDismissTimer}
       >
-        <p className="font-display text-sm tracking-[0.25em] gold-metal-text">{eyebrow}</p>
+        <p
+          className={cn(
+            "md-slant md-label py-1 pr-7 pl-3 text-sm",
+            isNegativeMoment ? "bg-(--color-error) text-white" : "md-fill",
+          )}
+        >
+          {eyebrow}
+        </p>
         <div className="flex items-center justify-center">{visual}</div>
-        <h2 id={titleId} className="font-display text-2xl text-(--color-text) sm:text-3xl">
+        <h2 id={titleId} className="md-heading text-3xl leading-none text-(--color-text) sm:text-4xl">
           {title}
         </h2>
-        {detail ? <p className="text-sm text-(--color-text-muted)">{detail}</p> : null}
-        <Button ref={continueRef} onClick={onContinue} className="mt-1 w-full sm:w-auto">
+        {detail ? <p className="text-base text-(--color-text-muted)">{detail}</p> : null}
+        <MdButton ref={continueRef} onClick={onContinue} className="mt-1 w-full sm:w-auto">
           Continua
-        </Button>
+        </MdButton>
         {!prefersReducedMotion ? (
           <div
             aria-hidden="true"
             className={cn(
-              "absolute inset-x-6 bottom-3 h-1 origin-left rounded-full animate-moment-timer",
+              "absolute inset-x-0 bottom-0 h-1.5 origin-left animate-moment-timer",
               isAutoDismissPaused && "moment-timer-paused",
-              isNegativeMoment ? "bg-(--color-error)/70" : "bg-(--color-accent)/70",
+              isNegativeMoment ? "bg-(--color-error)" : "bg-(--club-primary)",
             )}
             style={{ animationDuration: `${AUTO_DISMISS_MS}ms` }}
           />

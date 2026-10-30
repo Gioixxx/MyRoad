@@ -27,7 +27,7 @@ export default function Home() {
           }}
         />
       ) : (
-        <div className="mx-auto flex w-full max-w-[88rem] min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-2 sm:gap-3 sm:py-3 lg:overflow-hidden">
+        <div className="matchday-shell mx-auto flex w-full max-w-[88rem] min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-2 sm:gap-3 sm:py-3 lg:overflow-hidden">
           <CoachCareerGame
             seedEntry={coachSeed}
             onBack={() => {

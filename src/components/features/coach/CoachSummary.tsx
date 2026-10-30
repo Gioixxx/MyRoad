@@ -1,7 +1,10 @@
+import type { ReactNode } from "react";
 import { Award as AwardIcon, Trophy as TrophyIcon } from "lucide-react";
 import type { ArchivedCoachCareer, Coach } from "@/types/coach";
+import { countryLabel } from "@/data/country-labels";
 import { deriveShadowTitle } from "@/lib/career/shadow";
 import { ARCHETYPE_LABELS, deriveArchetype } from "@/lib/career/traits";
+import { summarizeAwards, summarizeTrophies } from "@/lib/career/trophy-breakdown";
 import { buildCoachArchiveEntry } from "@/lib/coach-career/storage";
 import {
   COACH_AWARD_LABELS,
@@ -10,26 +13,28 @@ import {
 } from "@/lib/coach-career/coach-satisfaction";
 import { isLeaderboardConfigured } from "@/lib/leaderboard/client";
 import type { PublishStatus } from "@/lib/leaderboard/types";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
+import { ClubCrest } from "@/components/features/career/ClubCrest";
 import { CompetitionBadge } from "@/components/features/career/CompetitionBadge";
-import { OvrBadge } from "@/components/features/career/OvrBadge";
+import { MdButton } from "@/components/features/career/MdButton";
 import { PopularityMeter } from "@/components/features/career/PopularityMeter";
 import { CoachHistoryTable } from "./CoachHistoryTable";
 
-const SAVINGS_FORMATTER = new Intl.NumberFormat("it-IT", {
-  style: "currency",
-  currency: "EUR",
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
+const AMOUNT_FORMATTER = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
+
+/** Patrimonio diviso in cifra e unità — copia di quella in CareerSummary (domini paralleli). */
+function splitSavings(eur: number): { amount: string; unit: string } {
+  if (eur >= 1e9) return { amount: AMOUNT_FORMATTER.format(eur / 1e9), unit: "Mld €" };
+  if (eur >= 1e6) return { amount: AMOUNT_FORMATTER.format(eur / 1e6), unit: "M€" };
+  if (eur >= 1e3) return { amount: AMOUNT_FORMATTER.format(eur / 1e3), unit: "K€" };
+  return { amount: AMOUNT_FORMATTER.format(eur), unit: "€" };
+}
 
 const HOF_WIN_LABELS: Record<"highestReputation" | "mostTrophies" | "richest" | "mostPopular", string> = {
-  highestReputation: "Reputazione record",
-  mostTrophies: "Più trofei",
-  richest: "Più ricco",
-  mostPopular: "Più popolare",
+  highestReputation: "reputazione più alta",
+  mostTrophies: "più trofei",
+  richest: "patrimonio più alto",
+  mostPopular: "popolarità più alta",
 };
 
 const PUBLISH_STATUS_TEXT: Partial<Record<PublishStatus, string>> = {
@@ -41,11 +46,31 @@ const PUBLISH_STATUS_TEXT: Partial<Record<PublishStatus, string>> = {
   "skipped-no-nickname": "Imposta un nickname per comparire in classifica.",
 };
 
-function EmptyShowcase({ children }: { children: string }) {
+const CHIP_CLASS = "md-label px-2.5 py-0.5 text-[15px] tracking-[0.08em]";
+
+function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-(--color-border) px-2 py-2 text-center lg:gap-1.5 lg:py-4">
-      <TrophyIcon size={18} aria-hidden="true" className="text-(--color-text-muted)/60" />
-      <p className="text-[11px] leading-snug text-(--color-text-muted) lg:text-xs">{children}</p>
+    <h3 className="md-heading bg-(--color-text) px-3.5 py-2.5 text-[1.375rem] text-(--color-background)">
+      {children}
+    </h3>
+  );
+}
+
+function StatCell({
+  label,
+  value,
+  highlight,
+  className,
+}: {
+  label: string;
+  value: ReactNode;
+  highlight?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cn("px-5 py-3.5", highlight ? "md-fill" : "bg-(--color-surface-raised)", className)}>
+      <p className={cn("md-label text-sm", !highlight && "text-(--color-text-muted)")}>{label}</p>
+      <p className="md-heading text-5xl leading-none sm:text-[4rem]">{value}</p>
     </div>
   );
 }
@@ -54,209 +79,189 @@ interface CoachSummaryProps {
   coach: Coach;
   onRestart: () => void;
   onShowArchive?: () => void;
+  /** Torna al menu principale (come "Menu" nello scoreboard durante la partita). */
+  onMenu?: () => void;
   archive?: ArchivedCoachCareer[];
   /** Pubblicazione automatica in classifica alla fine della carriera — vedi CoachCareerGame.tsx. */
   publishStatus: PublishStatus;
 }
 
-export function CoachSummary({ coach, onRestart, onShowArchive, archive = [], publishStatus }: CoachSummaryProps) {
-  const trophies = [...coach.trophies].sort((a, b) => a.age - b.age);
-  const awards = [...coach.awards].sort((a, b) => a.age - b.age);
+export function CoachSummary({
+  coach,
+  onRestart,
+  onShowArchive,
+  onMenu,
+  archive = [],
+  publishStatus,
+}: CoachSummaryProps) {
+  const trophyGroups = summarizeTrophies(coach.trophies);
+  const awardGroups = summarizeAwards(coach.awards);
   const bestTitle = pickBestCoachCareerTitle(coach.seasonTitles);
   const recentTitles = [...coach.seasonTitles].slice(-4).reverse();
   const archetype = deriveArchetype(coach.traits, coach.shadow);
   const shadowTitle = deriveShadowTitle(coach.shadow, coach.shadowFlags?.redeemed ?? false);
   const clubsManaged = new Set(coach.clubHistory.map((s) => s.club.id)).size;
-
-  const highlightTrophies = [...trophies].slice(-3).reverse();
-  const highlightAwards = [...awards].slice(-2).reverse();
-  const hasHighlights = highlightTrophies.length > 0 || highlightAwards.length > 0;
+  const lastClub = coach.clubHistory.at(-1)?.club ?? coach.club;
+  const firstAge = coach.clubHistory[0]?.ageFrom ?? coach.age;
+  const savings = splitSavings(coach.wallet.savingsEur);
 
   const provisionalEntry: ArchivedCoachCareer = buildCoachArchiveEntry(coach);
   const hofWins = coachHallOfFameWinsFor(provisionalEntry, archive);
   const publishStatusText = isLeaderboardConfigured() ? PUBLISH_STATUS_TEXT[publishStatus] : undefined;
 
   return (
-    <div className="animate-step-in flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto lg:overflow-hidden">
-      <Card className="flex shrink-0 flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-        <div className="min-w-0 flex-1 text-center sm:text-left">
-          <p className="font-display text-xs tracking-[0.25em] gold-metal-text">Carriera conclusa</p>
-          <h2 className="font-display text-2xl leading-tight text-(--color-text) sm:text-3xl">
-            {coach.lastName.toUpperCase()}
-          </h2>
-          <p className="text-xs text-(--color-text-muted) sm:text-sm">
-            Ritirato a {coach.age} anni · {clubsManaged} {clubsManaged === 1 ? "club allenato" : "club allenati"} ·{" "}
-            {bestTitle}
-            {archetype.primary ? ` · Stile: ${ARCHETYPE_LABELS[archetype.primary]}` : ""}
-            {shadowTitle ? ` · ${shadowTitle}` : ""}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-4 gap-1.5 sm:w-[22rem] sm:shrink-0">
-          <div className="flex flex-col items-center gap-0.5 rounded-lg bg-(--color-surface-raised) py-2">
-            <OvrBadge ovr={coach.records.peakReputation} size="sm" />
-            <p className="text-[11px] tracking-wide text-(--color-text-muted) uppercase">Rep.</p>
-          </div>
-          <div className="flex flex-col items-center justify-center rounded-lg bg-(--color-surface-raised) py-2">
-            <p className="font-display text-lg leading-none text-(--color-text)">{clubsManaged}</p>
-            <p className="text-[11px] tracking-wide text-(--color-text-muted) uppercase">Club</p>
-          </div>
-          <div className="flex flex-col items-center justify-center rounded-lg bg-(--color-surface-raised) py-2">
-            <p className="font-display text-lg leading-none text-(--color-text)">{coach.trophies.length}</p>
-            <p className="text-[11px] tracking-wide text-(--color-text-muted) uppercase">Trofei</p>
-          </div>
-          <div className="flex flex-col items-center justify-center rounded-lg bg-(--color-surface-raised) py-2">
-            <p className="font-display text-lg leading-none text-(--color-text)">{coach.awards.length}</p>
-            <p className="text-[11px] tracking-wide text-(--color-text-muted) uppercase">Premi</p>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 flex-col items-center gap-1.5 sm:self-auto">
-          <Button variant="secondary" onClick={onRestart}>
-            Nuova carriera
-          </Button>
-          {onShowArchive ? (
-            <Button variant="ghost" onClick={onShowArchive} className="px-0 text-xs">
-              Le mie carriere
-            </Button>
-          ) : null}
-          {publishStatusText ? (
-            <p
-              className={cn(
-                "text-[11px]",
-                publishStatus === "error" ? "text-(--color-error)" : "text-(--color-text-muted)",
-              )}
-            >
-              {publishStatusText}
-            </p>
-          ) : null}
-        </div>
-      </Card>
-
-      <div className="flex shrink-0 flex-wrap items-center gap-3 text-xs text-(--color-text-muted)">
-        <span>
-          Patrimonio finale{" "}
-          <span className="font-semibold text-(--color-text)">
-            {SAVINGS_FORMATTER.format(coach.wallet.savingsEur)}
+    <div className="animate-step-in flex min-w-0 flex-1 flex-col gap-5 pb-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+      <section className="flex flex-wrap items-center gap-6">
+        <div className="flex min-w-0 flex-[999_1_28rem] flex-col gap-3">
+          <span className="md-fill md-slant md-label self-start py-1 pr-7 pl-3 text-base">
+            Carriera conclusa · Allenatore
           </span>
-        </span>
-        <span className="flex min-w-40 items-center gap-2">
+          <h2 className="md-heading truncate text-6xl leading-[0.85] text-(--color-text) sm:text-8xl lg:text-[7.25rem]">
+            {coach.lastName}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2.5 text-base text-(--color-text-muted)">
+            <span>
+              {countryLabel(coach.nationality)} · in panchina dai {firstAge} ai {coach.age} anni
+            </span>
+            <span className={cn(CHIP_CLASS, "bg-(--color-accent)/15 text-(--color-accent)")}>{bestTitle}</span>
+            {archetype.primary ? (
+              <span className={cn(CHIP_CLASS, "bg-(--color-accent)/15 text-(--color-accent)")}>
+                Stile: {ARCHETYPE_LABELS[archetype.primary]}
+              </span>
+            ) : null}
+            {shadowTitle ? (
+              <span className={cn(CHIP_CLASS, "bg-(--color-text)/8 text-(--color-text)")}>{shadowTitle}</span>
+            ) : null}
+          </div>
+        </div>
+        {lastClub ? (
+          <ClubCrest
+            crestUrl={lastClub.crestUrl}
+            clubName={lastClub.name}
+            size={176}
+            className="size-32 drop-shadow-xl sm:size-44"
+          />
+        ) : null}
+      </section>
+
+      <section
+        aria-label="Numeri della carriera"
+        className="grid grid-cols-2 gap-1 drop-shadow-lg sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
+      >
+        <StatCell label="Reputazione max" value={coach.records.peakReputation} highlight />
+        <StatCell label="Club allenati" value={clubsManaged} />
+        <StatCell label="Trofei" value={coach.trophies.length} />
+        <StatCell label="Premi" value={coach.awards.length} />
+        <StatCell
+          label="Patrimonio"
+          className="col-span-2 sm:col-span-1"
+          value={
+            <>
+              {savings.amount}
+              <span className="text-2xl sm:text-[1.75rem]"> {savings.unit}</span>
+            </>
+          }
+        />
+      </section>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-(--color-text-muted)">
+        <span className="flex min-w-48 items-center gap-2">
           Popolarità finale
           <PopularityMeter value={coach.popularity} className="min-w-24 flex-1" />
         </span>
+        {recentTitles.length > 0 ? (
+          <span>
+            Titoli di stagione:{" "}
+            <span className="text-(--color-text)">
+              {recentTitles.map((t) => `${t.label} (${t.age})`).join(" · ")}
+            </span>
+          </span>
+        ) : null}
       </div>
 
-      {hofWins.length > 0 ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="font-display text-sm tracking-[0.15em] gold-metal-text uppercase">Hall of Fame</span>
-          {hofWins.map((win) => (
-            <span
-              key={win}
-              className="rounded-full border border-(--color-accent)/40 bg-(--color-accent)/10 px-2.5 py-1 text-xs text-(--color-accent)"
-            >
-              {HOF_WIN_LABELS[win]}
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      {recentTitles.length > 0 ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="font-display text-sm tracking-[0.15em] text-(--color-accent) uppercase">
-            Titoli di stagione
-          </span>
-          {recentTitles.map((t, i) => (
-            <span
-              key={`${t.id}-${t.age}-${i}`}
-              className="rounded-full border border-(--color-ovr-gold)/35 bg-(--color-ovr-gold)/10 px-2.5 py-1 text-xs text-(--color-text)"
-            >
-              {t.label}
-              <span className="text-(--color-text-muted)"> · {t.age}</span>
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      {hasHighlights ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="font-display text-sm tracking-[0.15em] text-(--color-accent) uppercase">Momenti</span>
-          {highlightTrophies.map((t, i) => (
-            <span
-              key={`hl-trophy-${i}`}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-(--color-ovr-gold)/35 bg-(--color-ovr-gold)/10 px-2.5 py-1 text-xs text-(--color-text)"
-            >
-              <CompetitionBadge competition={t.competition} size={16} />
-              <span className="truncate">
-                {t.competition}
-                <span className="text-(--color-text-muted)"> · {t.age}</span>
-              </span>
-            </span>
-          ))}
-          {highlightAwards.map((a, i) => (
-            <span
-              key={`hl-award-${i}`}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-(--color-ovr-gold)/35 bg-(--color-ovr-gold)/10 px-2.5 py-1 text-xs text-(--color-text)"
-            >
-              <AwardIcon size={14} aria-hidden="true" />
-              <span className="truncate">
-                {COACH_AWARD_LABELS[a.type]}
-                <span className="text-(--color-text-muted)"> · {a.age}</span>
-              </span>
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="grid min-h-0 min-w-0 gap-3 lg:flex-1 lg:grid-cols-2 lg:overflow-hidden">
-        <Card className="flex min-h-0 min-w-0 flex-col p-3 sm:p-4 lg:overflow-hidden">
-          <h3 className="font-display mb-2 shrink-0 text-sm tracking-[0.15em] text-(--color-text-muted) uppercase">
-            Storico
-          </h3>
+      <div className="flex flex-wrap items-start gap-5">
+        <section aria-label="Storico" className="flex min-w-0 flex-[1_1_28rem] flex-col">
+          <SectionTitle>Storico</SectionTitle>
           {coach.clubHistory.length > 0 ? (
-            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
-              <CoachHistoryTable coach={coach} />
+            <CoachHistoryTable coach={coach} />
+          ) : (
+            <p className="py-3 text-sm text-(--color-text-muted)">Nessun club nella carriera.</p>
+          )}
+        </section>
+
+        <section aria-label="Trofei e premi" className="flex min-w-0 flex-[1_1_24rem] flex-col gap-2.5">
+          <SectionTitle>Trofei e premi</SectionTitle>
+          {trophyGroups.length === 0 && awardGroups.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-1.5 border border-dashed border-(--color-border) px-3 py-5 text-center">
+              <TrophyIcon size={18} aria-hidden="true" className="text-(--color-text-muted)/60" />
+              <p className="text-xs text-(--color-text-muted)">Nessun trofeo o premio vinto in carriera.</p>
             </div>
           ) : (
-            <p className="text-sm text-(--color-text-muted)">Nessun club nella carriera.</p>
-          )}
-        </Card>
-
-        <Card className="flex min-h-0 min-w-0 flex-col p-3 sm:p-4 lg:overflow-hidden">
-          <h3 className="font-display mb-2 shrink-0 text-sm tracking-[0.15em] text-(--color-text-muted) uppercase">
-            Trofei e premi
-          </h3>
-          {trophies.length === 0 && awards.length === 0 ? (
-            <EmptyShowcase>Nessun trofeo o premio vinto in carriera.</EmptyShowcase>
-          ) : (
-            <ul className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto text-sm">
-              {trophies.map((t, i) => (
-                <li key={`trophy-${i}`} className="flex min-w-0 items-center gap-2">
-                  <CompetitionBadge competition={t.competition} size={16} />
-                  <span className="min-w-0 text-(--color-text)">
-                    {t.competition}
-                    <span className="text-(--color-text-muted)">
-                      {" "}
-                      — {t.club ? t.club.name : "Nazionale"}, {t.age}
-                    </span>
-                  </span>
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {trophyGroups.map((t) => (
+                <li
+                  key={t.competition}
+                  className="flex min-w-0 items-center gap-3 border-t-[3px] border-(--club-primary) bg-(--color-surface-raised) p-3.5"
+                >
+                  <span className="md-heading text-[2.75rem] leading-none text-(--color-accent)">{t.count}×</span>
+                  <CompetitionBadge competition={t.competition} size={22} />
+                  <span className="min-w-0 font-semibold text-(--color-text)">{t.competition}</span>
                 </li>
               ))}
-              {awards.map((a, i) => (
-                <li key={`award-${i}`} className="flex min-w-0 items-center gap-2">
-                  <AwardIcon size={16} aria-hidden="true" className="shrink-0 text-(--color-accent)" />
-                  <span className="min-w-0 text-(--color-text)">
-                    {COACH_AWARD_LABELS[a.type]}
-                    <span className="text-(--color-text-muted)">
-                      {" "}
-                      — {a.club ? a.club.name : "Nazionale"}, {a.age}
-                    </span>
-                  </span>
+              {awardGroups.map((a) => (
+                <li
+                  key={a.type}
+                  className="flex min-w-0 items-center gap-3 border-t-[3px] border-(--color-text) bg-(--color-surface-raised) p-3.5"
+                >
+                  <span className="md-heading text-[2.75rem] leading-none text-(--color-text)">{a.count}×</span>
+                  <AwardIcon size={22} aria-hidden="true" className="shrink-0 text-(--color-accent)" />
+                  <span className="min-w-0 font-semibold text-(--color-text)">{COACH_AWARD_LABELS[a.type]}</span>
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+
+          {hofWins.length > 0 ? (
+            <p className="flex items-center gap-3 border-l-4 border-(--club-primary) bg-(--color-accent)/12 px-3.5 py-2.5 text-sm text-(--color-text)">
+              <span className="md-fill md-label shrink-0 px-2 py-0.5 text-[15px] tracking-normal">HoF</span>
+              <span>
+                {hofWins.length === 1 ? "Nuovo record personale" : "Nuovi record personali"} tra le tue
+                carriere da allenatore: <strong>{hofWins.map((win) => HOF_WIN_LABELS[win]).join(", ")}</strong>
+              </span>
+            </p>
+          ) : null}
+        </section>
       </div>
+
+      <footer className="flex flex-wrap items-center gap-2.5">
+        <MdButton variant="gold" onClick={onRestart}>
+          Nuova carriera
+        </MdButton>
+        {onShowArchive ? (
+          <MdButton variant="outline" onClick={onShowArchive} className="min-h-14">
+            Le mie carriere
+          </MdButton>
+        ) : null}
+        {onMenu ? (
+          <MdButton variant="outline" onClick={onMenu} className="min-h-14">
+            Menu
+          </MdButton>
+        ) : null}
+        {publishStatusText ? (
+          <p
+            className={cn(
+              "text-sm sm:ml-auto",
+              publishStatus === "error" || publishStatus === "error-nickname-taken"
+                ? "text-(--color-error)"
+                : publishStatus === "done"
+                  ? "text-(--color-success)"
+                  : "text-(--color-text-muted)",
+            )}
+          >
+            {publishStatusText}
+          </p>
+        ) : null}
+      </footer>
     </div>
   );
 }
