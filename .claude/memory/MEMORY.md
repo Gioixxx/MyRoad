@@ -88,7 +88,7 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
 - @adr.md — [[adr]] — ADR formali
 
 ## Segnalibri critici
-- **Classifica con profili (2027-01-01): database in produzione aggiornato, client da pubblicare.** Vedi
+- **Classifica con profili (2027-01-01): online su Pages e Pi; exe e APK ancora alla 0.19.0.** Vedi
   [[sprint]] e [[decisions]]. `supabase/player-profiles.sql` è stato eseguito e non va rieseguito: i due
   punti qui sotto su nickname unico e classifica globale descrivono lo schema vecchio, ora rimosso.
 - **Anche su `https://myroad.gioix.dev` dal 2027-01-01** (Raspberry Pi dell'utente), da aggiornare **a mano**

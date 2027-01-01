@@ -944,10 +944,9 @@ Stato lavoro in corso. Aggiornato con /sprint. Backlog in [[backlog]], debito in
 - [x] **Gioco online anche su `myroad.gioix.dev`** (2027-01-01): Raspberry Pi dell'utente, tunnel
   `pi-pubblico`, immagine `myroad:0.19.0-pi.1` (codice della v0.19.0 più gli articoli corretti). Carriera
   provata sul sito vero. Aggiornamento a mano, passi nel README. Vedi [[decisions]].
-- [ ] **Classifica con profili e codice via email** (2027-01-01, codice non committato): vedi
-  [[decisions]]. 737 test verdi. Database e `myroad-send-code` in produzione e verificati via REST (permessi,
-  nickname, punteggio, tre dispositivi su un profilo, client 0.19, invio accettato dal server di posta).
-  Mancano: ricezione di un'email vera, push, release exe/APK, Pi.
+- [ ] **Classifica con profili e codice via email** (2027-01-01): vedi [[decisions]].
+  Database, funzione email, GitHub Pages (`c3815fe`) e Pi (`myroad:0.19.0-pi.2`) aggiornati; ricezione
+  dell'email confermata dall'utente. Manca solo la release con exe e APK, fermi alla 0.19.0.
 
 ## Note tecniche emerse in fase 6
 - jsdom 30 + Node 22+ non espone `window.localStorage` di default (ExperimentalWarning nativa) — polyfill minimale in `vitest.setup.ts`, non è un problema di codice applicativo
