@@ -1,3 +1,4 @@
+-- SUPERATO da player-profiles.sql: resta solo come storia, da non eseguire.
 -- =====================================================================
 -- Dettaglio trofei/premi nella classifica a punteggio — migrazione incrementale da
 -- eseguire UNA VOLTA nel SQL editor del progetto Supabase, DOPO career-ranks.sql

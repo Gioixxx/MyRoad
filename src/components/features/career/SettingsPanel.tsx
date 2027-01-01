@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { checkNicknameAvailable, isLeaderboardConfigured } from "@/lib/leaderboard/client";
-import { isValidNickname } from "@/lib/leaderboard/settings";
+import { isLeaderboardConfigured } from "@/lib/leaderboard/client";
+import type { LeaderboardProfile } from "@/lib/leaderboard/types";
 import { VersionBadge } from "@/components/VersionBadge";
 import { cn } from "@/lib/utils";
 import { MdButton } from "./MdButton";
+import { NicknameField, type NicknameState } from "./NicknameField";
+import { ProfileLinkPanel } from "./ProfileLinkPanel";
 
 interface SettingsPanelProps {
   volume: number;
@@ -15,12 +17,13 @@ interface SettingsPanelProps {
   onMutedChange: (muted: boolean) => void;
   nickname: string;
   onNicknameChange: (nickname: string) => void;
-  /** Identità anonima per-dispositivo, per il controllo di disponibilità del nickname. */
+  /** Identità anonima del dispositivo. */
   deviceId: string;
+  /** true se il profilo ha già un'email collegata. */
+  emailLinked: boolean;
+  onProfile: (profile: LeaderboardProfile) => void;
   onBack: () => void;
 }
-
-type NicknameAvailability = "idle" | "checking" | "available" | "taken" | "unknown";
 
 export function SettingsPanel({
   volume,
@@ -30,24 +33,19 @@ export function SettingsPanel({
   nickname,
   onNicknameChange,
   deviceId,
+  emailLinked,
+  onProfile,
   onBack,
 }: SettingsPanelProps) {
-  const [nicknameAvailability, setNicknameAvailability] = useState<NicknameAvailability>("idle");
-  const nicknameError =
-    nickname.length > 0 && !isValidNickname(nickname)
-      ? "2-20 caratteri, solo lettere/numeri/spazi/. _ -"
-      : undefined;
+  const [nicknameState, setNicknameState] = useState<NicknameState>("idle");
+  const [linking, setLinking] = useState(false);
+  const [justLinked, setJustLinked] = useState(false);
 
-  function handleNicknameBlur() {
-    if (!isValidNickname(nickname)) return;
-    setNicknameAvailability("checking");
-    checkNicknameAvailable(nickname, deviceId).then((result) => {
-      if (!result.ok) {
-        setNicknameAvailability("unknown");
-      } else {
-        setNicknameAvailability(result.value ? "available" : "taken");
-      }
-    });
+  function handleLinked(profile: LeaderboardProfile) {
+    setLinking(false);
+    setJustLinked(true);
+    setNicknameState("idle");
+    onProfile(profile);
   }
 
   return (
@@ -103,37 +101,52 @@ export function SettingsPanel({
               Usato per pubblicare i tuoi punteggi nella classifica globale.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="leaderboard-nickname" className="md-label text-sm text-(--color-text-muted)">
-              Nickname
-            </label>
-            <input
-              id="leaderboard-nickname"
-              value={nickname}
-              onChange={(e) => {
-                onNicknameChange(e.target.value);
-                setNicknameAvailability("idle");
-              }}
-              onBlur={handleNicknameBlur}
-              maxLength={20}
-              placeholder="Es. Fenomeno99"
-              className="md-input w-full px-3.5 text-base"
-            />
-            {nicknameError ? (
-              <p className="text-xs font-medium text-(--color-error)" role="alert">
-                {nicknameError}
-              </p>
-            ) : null}
-            {!nicknameError && nicknameAvailability === "checking" ? (
-              <p className="text-xs text-(--color-text-muted)">Controllo disponibilità…</p>
-            ) : null}
-            {!nicknameError && nicknameAvailability === "taken" ? (
-              <p className="text-xs text-(--color-error)">Nickname già in uso da un altro giocatore.</p>
-            ) : null}
-            {!nicknameError && nicknameAvailability === "available" ? (
-              <p className="text-xs text-(--color-success)">Nickname disponibile.</p>
-            ) : null}
+          <NicknameField
+            id="leaderboard-nickname"
+            label="Nickname"
+            placeholder="Es. Fenomeno99"
+            nickname={nickname}
+            onNicknameChange={onNicknameChange}
+            deviceId={deviceId}
+            state={nicknameState}
+            onStateChange={setNicknameState}
+            onProfile={onProfile}
+          />
+        </section>
+      ) : null}
+
+      {isLeaderboardConfigured() ? (
+        <section aria-labelledby="settings-profile" className="md-panel flex flex-col gap-3 p-4 sm:p-6">
+          <div>
+            <p className="md-label text-sm text-(--color-text-muted)">Profilo</p>
+            <h2 id="settings-profile" className="md-heading text-2xl text-(--color-text)">
+              I tuoi dispositivi
+            </h2>
+            <p className="mt-1 text-sm text-(--color-text-muted)">
+              {emailLinked
+                ? "Il profilo è al sicuro. Su un altro dispositivo apri le Impostazioni e inserisci la stessa email: ti arriverà il codice."
+                : "Collega un'email per usare lo stesso nickname su più dispositivi e non perderlo."}
+            </p>
           </div>
+          {justLinked ? (
+            <p className="text-sm text-(--color-success)" role="status">
+              Dispositivo collegato al profilo {nickname}.
+            </p>
+          ) : null}
+          {linking ? (
+            <ProfileLinkPanel nickname={nickname} deviceId={deviceId} onLinked={handleLinked} />
+          ) : (
+            <MdButton
+              variant={emailLinked ? "outline" : undefined}
+              onClick={() => {
+                setLinking(true);
+                setJustLinked(false);
+              }}
+              className="self-start"
+            >
+              {emailLinked ? "Cambia email o profilo" : "Collega con l'email"}
+            </MdButton>
+          )}
         </section>
       ) : null}
 

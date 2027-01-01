@@ -1,3 +1,4 @@
+-- SUPERATO da player-profiles.sql: resta solo come storia, da non eseguire.
 -- =====================================================================
 -- My Road - L'Ascesa — Classifica globale (leaderboard)
 -- Da eseguire UNA VOLTA nel SQL editor del progetto Supabase.

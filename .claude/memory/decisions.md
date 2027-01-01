@@ -1007,3 +1007,27 @@ Registro scelte tecniche con motivazioni.
 - **Da ricordare:** la CSP in `deploy/nginx.conf` elenca gli host esterni; uno nuovo usato dal gioco va
   aggiunto lì o sul Pi viene bloccato, mentre su Pages, exe e APK funziona.
 - **Alternative:** build Node dentro l'immagine, scartata: lenta in emulazione e senza vantaggi per file statici.
+
+### Classifica con profili: stesso nickname su più dispositivi, codice via email
+- **Data:** 2027-01-01
+- **Decisione:** il nickname appartiene a un profilo e più `device_id` puntano allo stesso profilo. Un
+  dispositivo si collega con un codice mandato per email. Ogni carriera si salva una volta
+  (`unique(profile_id, client_entry_id)`) e la classifica mostra la migliore per profilo e pista.
+  L'invio passa da una coda in `localStorage` (`carriera:publish-queue`): senza rete il punteggio parte
+  al prossimo avvio. L'utente ha autorizzato l'azzeramento della classifica (fase di test).
+- **Email:** richiesta dell'utente, perché un codice da conservare si dimentica. Di email e codici si
+  salva solo sha256; l'email ha un valore casuale in `myroad_secrets`: se cambia, nessuno recupera il profilo.
+  La casella è quella di GestionaleTabacchi, per scelta dell'utente: la funzione legge `reporting_config`
+  (di quell'app, sola lettura), quindi cambiare lì la password vale anche per il gioco.
+- **Unione:** se l'email è già di un profilo, il dispositivo ci si collega; il profilo corrente senza email
+  confluisce (carriere comprese), uno con una sua email resta intatto.
+- **Formula:** calciatore `(OVR-60)*25 + trofei*60`, allenatore `(reputazione-30)*20 + trofei*120`, più
+  `premi*120` e `min(M€,100)*2`. Prima l'OVR copriva da solo l'84-99% del punteggio (18.000 carriere simulate).
+- **Launcher:** porta casuale a ogni avvio voleva dire un `localStorage` nuovo, quindi salvataggi e
+  nickname persi. Ora porte fisse 47623-47625. I salvataggi sulle vecchie porte non si recuperano.
+- **Alternative:** login completo (Supabase Auth), scartato: l'istanza è condivisa con un'altra app.
+  Cloudflare Email, scartato: col piano gratuito invia solo a indirizzi verificati.
+- **Impatto:** `supabase/player-profiles.sql` (sostituisce tutti gli altri `.sql`),
+  `supabase/functions/myroad-send-code/`, `lib/leaderboard/`, `useCareerPublish`, `useLeaderboardSettings`,
+  `NicknameField`, `ProfileLinkPanel`, `PublishStatusLine`, `Leaderboard`, `EmbeddedStaticServer.cs`.
+  Lo schema nuovo mantiene le RPC usate fino alla 0.19.0.

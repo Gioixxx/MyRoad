@@ -1,15 +1,33 @@
 import type { ArchetypeId } from "@/types/career";
 import type { AwardBreakdownEntry, TrophyBreakdownEntry } from "@/lib/career/trophy-breakdown";
 
-/** Stato della pubblicazione automatica in classifica alla fine di una carriera (calciatore o
- * allenatore — stesso tipo condiviso, vedi CareerGame.tsx/CoachCareerGame.tsx). */
+/** Esito di una pubblicazione, calcolato dal database (supabase/player-profiles.sql). */
+export interface PublishOutcome {
+  careerScore: number;
+  /** Miglior punteggio del profilo sulla stessa pista, questa carriera compresa. */
+  bestScore: number;
+  isRecord: boolean;
+  /** Posizione in classifica della carriera migliore. */
+  position: number;
+}
+
+/** Stato della pubblicazione automatica alla fine di una carriera, calciatore o allenatore.
+ * `queued`, `nickname-missing` e `nickname-taken` restano in coda e si riprovano da soli. */
 export type PublishStatus =
-  | "idle"
-  | "loading"
-  | "done"
-  | "error"
-  | "error-nickname-taken"
-  | "skipped-no-nickname";
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "done"; outcome: PublishOutcome }
+  | { kind: "queued" }
+  | { kind: "nickname-missing" }
+  | { kind: "nickname-taken" }
+  | { kind: "rejected" };
+
+/** Profilo del giocatore: possiede il nickname e può avere più dispositivi. */
+export interface LeaderboardProfile {
+  nickname: string;
+  /** true se un'email è collegata: solo allora il profilo si recupera su un altro dispositivo. */
+  emailLinked: boolean;
+}
 
 /** Le due piste della classifica a punteggio (piano "Due classifiche", Fase 5) — non più 4
  * categorie/Pareto per singola carriera calciatore, vedi `.claude/memory/decisions.md`. */
@@ -21,8 +39,8 @@ export const LEADERBOARD_TRACK_LABELS: Record<LeaderboardTrack, string> = {
 };
 
 /** Riga raw così come torna da PostgREST (snake_case) dalla vista pubblica
- * `myroad_career_ranks_public` (supabase/career-ranks.sql) — mai dalla tabella base: niente
- * device_id/client_entry_id, mai esposti in lettura pubblica. */
+ * `myroad_career_ranks_public` (supabase/player-profiles.sql), mai dalla tabella base: device_id e
+ * profile_id non escono dal database. */
 export interface LeaderboardEntryRow {
   id: string;
   created_at: string;
@@ -41,6 +59,7 @@ export interface LeaderboardEntryRow {
   career_score: number;
   trophy_breakdown: TrophyBreakdownEntry[];
   award_breakdown: AwardBreakdownEntry<string>[];
+  rank_position: number;
 }
 
 /** Forma UI-facing (camelCase), quella che consuma il componente Leaderboard. */
@@ -59,6 +78,7 @@ export interface LeaderboardListItem {
   careerScore: number;
   trophyBreakdown: TrophyBreakdownEntry[];
   awardBreakdown: AwardBreakdownEntry<string>[];
+  position: number;
 }
 
 export function toLeaderboardListItem(row: LeaderboardEntryRow): LeaderboardListItem {
@@ -77,5 +97,6 @@ export function toLeaderboardListItem(row: LeaderboardEntryRow): LeaderboardList
     careerScore: row.career_score,
     trophyBreakdown: row.trophy_breakdown ?? [],
     awardBreakdown: row.award_breakdown ?? [],
+    position: row.rank_position,
   };
 }

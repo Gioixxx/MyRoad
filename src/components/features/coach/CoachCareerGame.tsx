@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ArchivedCareer, GameSpeed } from "@/types/career";
 import type { ArchivedCoachCareer, Coach, CoachDecision, CoachIdentity } from "@/types/coach";
 import { useCoachCareerGame, type CoachCycleOutcomeSummary } from "@/hooks/useCoachCareerGame";
+import { useCareerPublish } from "@/hooks/useCareerPublish";
 import { useLeaderboardSettings } from "@/hooks/useLeaderboardSettings";
 import { seedCoachFromArchivedCareer } from "@/lib/coach-career/bridge";
 import { buildCoachArchiveEntry, loadCoachArchive } from "@/lib/coach-career/storage";
@@ -12,14 +13,15 @@ import { deriveArchetype, ARCHETYPE_LABELS } from "@/lib/career/traits";
 import { SHADOW_RUMOR_THRESHOLD } from "@/lib/career/shadow";
 import { formatAffinity } from "@/lib/career/relations";
 import { COACH_RELATION_HINTS, COACH_RELATION_LABELS } from "@/lib/coach-career/coach-relations";
-import { checkNicknameAvailable, isLeaderboardConfigured, submitCoachCareerRank } from "@/lib/leaderboard/client";
+import { buildCoachSubmission, isLeaderboardConfigured } from "@/lib/leaderboard/client";
 import { isValidNickname } from "@/lib/leaderboard/settings";
-import type { PublishStatus } from "@/lib/leaderboard/types";
+import type { LeaderboardProfile } from "@/lib/leaderboard/types";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { NationalitySelect } from "@/components/features/career/NationalitySelect";
 import { ClubCrest } from "@/components/features/career/ClubCrest";
 import { MdButton } from "@/components/features/career/MdButton";
+import { NicknameField, type NicknameState } from "@/components/features/career/NicknameField";
 import { clubStyle } from "@/components/features/career/club-style";
 import { CoachArchive } from "./CoachArchive";
 import { CoachHistoryTable } from "./CoachHistoryTable";
@@ -36,8 +38,6 @@ interface CoachCareerGameProps {
 const TACTICAL_SYSTEMS: TacticalSystem[] = ["possesso", "pressing", "contropiede", "diretto"];
 const DEFAULT_SPEED: GameSpeed = "normal";
 
-type NicknameAvailability = "idle" | "checking" | "available" | "taken" | "unknown";
-
 const FIELD_LABEL = "md-label text-sm text-(--color-text-muted)";
 const SCOREBOARD_LINK =
   "md-label min-h-10 px-2 text-xs text-(--color-text-muted) transition-colors hover:text-(--color-text) focus-visible:ring-2 focus-visible:ring-(--color-focus-glow) focus-visible:outline-none";
@@ -50,6 +50,7 @@ function CoachIdentityStep({
   nickname,
   onNicknameChange,
   deviceId,
+  onProfile,
 }: {
   seedEntry?: ArchivedCareer | null;
   onSubmit: (identity: CoachIdentity) => void;
@@ -61,27 +62,22 @@ function CoachIdentityStep({
   nickname: string;
   onNicknameChange: (nickname: string) => void;
   deviceId: string;
+  onProfile: (profile: LeaderboardProfile) => void;
 }) {
   const [lastName, setLastName] = useState(seedEntry?.lastName ?? "");
   const [nationality, setNationality] = useState<string | null>(seedEntry?.nationality ?? null);
   const [preferredSystem, setPreferredSystem] = useState<TacticalSystem>("possesso");
-  const [nicknameAvailability, setNicknameAvailability] = useState<NicknameAvailability>("idle");
+  const [nicknameState, setNicknameState] = useState<NicknameState>("idle");
   const [nicknameError, setNicknameError] = useState<string | undefined>();
+  const [nicknameEdited, setNicknameEdited] = useState(false);
 
-  const needsNickname = isLeaderboardConfigured() && !nickname.trim();
-
-  function handleNicknameBlur() {
-    if (!needsNickname || !isValidNickname(nickname)) return;
-    setNicknameAvailability("checking");
-    checkNicknameAvailable(nickname, deviceId).then((result) => {
-      setNicknameAvailability(!result.ok ? "unknown" : result.value ? "available" : "taken");
-    });
-  }
+  // Una volta mostrato, il campo resta: altrimenti sparirebbe appena il nome diventa valido.
+  const needsNickname = isLeaderboardConfigured() && (nicknameEdited || !isValidNickname(nickname));
 
   const canSubmit =
     lastName.trim().length > 0 &&
     nationality !== null &&
-    (!needsNickname || (isValidNickname(nickname) && nicknameAvailability !== "taken"));
+    (!needsNickname || (isValidNickname(nickname) && nicknameState !== "taken"));
 
   function handleSubmit() {
     if (needsNickname && !isValidNickname(nickname)) {
@@ -144,34 +140,22 @@ function CoachIdentityStep({
         </div>
 
         {needsNickname ? (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="coach-nickname" className={FIELD_LABEL}>
-              Nickname (classifica globale)
-            </label>
-            <input
-              id="coach-nickname"
-              value={nickname}
-              onChange={(e) => {
-                onNicknameChange(e.target.value);
-                setNicknameAvailability("idle");
-                setNicknameError(undefined);
-              }}
-              onBlur={handleNicknameBlur}
-              maxLength={20}
-              placeholder="Es. Mister99"
-              className="md-input w-full px-3.5 text-base"
-            />
-            {nicknameError ? <p className="text-xs text-(--color-error)">{nicknameError}</p> : null}
-            {!nicknameError && nicknameAvailability === "checking" ? (
-              <p className="text-xs text-(--color-text-muted)">Controllo disponibilità…</p>
-            ) : null}
-            {!nicknameError && nicknameAvailability === "taken" ? (
-              <p className="text-xs text-(--color-error)">Nickname già in uso da un altro giocatore.</p>
-            ) : null}
-            {!nicknameError && nicknameAvailability === "available" ? (
-              <p className="text-xs text-(--color-success)">Nickname disponibile.</p>
-            ) : null}
-          </div>
+          <NicknameField
+            id="coach-nickname"
+            label="Nickname (classifica globale)"
+            placeholder="Es. Mister99"
+            nickname={nickname}
+            onNicknameChange={(value) => {
+              setNicknameEdited(true);
+              onNicknameChange(value);
+              setNicknameError(undefined);
+            }}
+            deviceId={deviceId}
+            state={nicknameState}
+            onStateChange={setNicknameState}
+            onProfile={onProfile}
+            error={nicknameError}
+          />
         ) : null}
 
         <fieldset className="m-0 flex flex-col border-0 p-0">
@@ -369,8 +353,8 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
   const [momentIndex, setMomentIndex] = useState(0);
   const [awaitingOutcome, setAwaitingOutcome] = useState(false);
   const seenOutcome = useRef<CoachCycleOutcomeSummary | null>(null);
-  const { nickname, deviceId, setNickname } = useLeaderboardSettings();
-  const [publishStatus, setPublishStatus] = useState<PublishStatus>("idle");
+  const { nickname, deviceId, setNickname, applyProfile } = useLeaderboardSettings();
+  const { publishStatus, publish, retry: retryPublish, reset: resetPublish } = useCareerPublish(nickname, deviceId);
   const autoPublishRef = useRef(false);
 
   // Cattura seedEntry una sola volta al mount: "Nuova carriera" dopo un ritiro non deve
@@ -392,31 +376,25 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
     if (!state?.retired || autoPublishRef.current) return;
     autoPublishRef.current = true;
 
-    if (!isValidNickname(nickname)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- invio automatico, vedi sopra
-      setPublishStatus("skipped-no-nickname");
-      return;
-    }
+    publish(buildCoachSubmission(buildCoachArchiveEntry(state.coach)));
+  }, [state?.retired, state?.coach, publish]);
 
-    setPublishStatus("loading");
-    const entry = buildCoachArchiveEntry(state.coach);
-    submitCoachCareerRank(entry, nickname, deviceId).then((result) => {
-      if (result.ok) {
-        setPublishStatus("done");
-      } else {
-        setPublishStatus(result.error === "nickname-taken" ? "error-nickname-taken" : "error");
-      }
-    });
-  }, [state?.retired, state?.coach, nickname, deviceId]);
+  const handleProfile = useCallback(
+    (profile: LeaderboardProfile) => {
+      applyProfile(profile);
+      retryPublish(profile.nickname);
+    },
+    [applyProfile, retryPublish],
+  );
 
   const handleStart = useCallback(
     (identity: CoachIdentity) => {
       autoPublishRef.current = false;
-      setPublishStatus("idle");
+      resetPublish();
       const seed = activeSeed ? seedCoachFromArchivedCareer(activeSeed) : undefined;
       startCareer(identity, DEFAULT_SPEED, seed);
     },
-    [startCareer, activeSeed],
+    [startCareer, activeSeed, resetPublish],
   );
 
   const handleRestart = useCallback(() => {
@@ -486,6 +464,7 @@ export function CoachCareerGame({ onBack, seedEntry }: CoachCareerGameProps) {
         nickname={nickname}
         onNicknameChange={setNickname}
         deviceId={deviceId}
+        onProfile={handleProfile}
       />
     );
   }

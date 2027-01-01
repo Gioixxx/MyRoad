@@ -1,3 +1,4 @@
+-- SUPERATO da player-profiles.sql: resta solo come storia, da non eseguire.
 -- =====================================================================
 -- Fixup post-verifica Fase 6 (2026-08-19) — da eseguire UNA VOLTA dopo career-ranks.sql,
 -- solo se non già eseguito. Due cose distinte:

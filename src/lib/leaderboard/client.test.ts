@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ArchivedCareer } from "@/types/career";
 import type { ArchivedCoachCareer } from "@/types/coach";
-import { buildCoachSubmitPayload, buildPlayerSubmitPayload } from "./client";
+import { buildCoachSubmission, buildPlayerSubmission } from "./client";
 
 const PLAYER_ENTRY: ArchivedCareer = {
   id: "rossi-123",
@@ -45,13 +45,11 @@ const COACH_ENTRY: ArchivedCoachCareer = {
   awardBreakdown: [{ type: "manager-of-the-year", count: 1 }],
 };
 
-describe("leaderboard/client — buildPlayerSubmitPayload", () => {
+describe("leaderboard/client — buildPlayerSubmission", () => {
   it("mappa ogni campo di ArchivedCareer sui parametri della RPC (pista player)", () => {
-    const payload = buildPlayerSubmitPayload(PLAYER_ENTRY, "  Fenomeno99  ", "device-abc");
+    const payload = buildPlayerSubmission(PLAYER_ENTRY);
 
     expect(payload).toEqual({
-      p_device_id: "device-abc",
-      p_nickname: "Fenomeno99",
       p_track: "player",
       p_peak_rating: 88,
       p_trophy_count: 4,
@@ -70,28 +68,26 @@ describe("leaderboard/client — buildPlayerSubmitPayload", () => {
   });
 
   it("normalizza archetypeId assente a null", () => {
-    const payload = buildPlayerSubmitPayload({ ...PLAYER_ENTRY, archetypeId: undefined }, "Nick", "d");
+    const payload = buildPlayerSubmission({ ...PLAYER_ENTRY, archetypeId: undefined });
     expect(payload.p_archetype_id).toBeNull();
   });
 
   it("normalizza trophyBreakdown/awardBreakdown assenti ad array vuoti (voci d'archivio precedenti a questo campo)", () => {
-    const payload = buildPlayerSubmitPayload(
-      { ...PLAYER_ENTRY, trophyBreakdown: undefined, awardBreakdown: undefined },
-      "Nick",
-      "d",
-    );
+    const payload = buildPlayerSubmission({
+      ...PLAYER_ENTRY,
+      trophyBreakdown: undefined,
+      awardBreakdown: undefined,
+    });
     expect(payload.p_trophy_breakdown).toEqual([]);
     expect(payload.p_award_breakdown).toEqual([]);
   });
 });
 
-describe("leaderboard/client — buildCoachSubmitPayload", () => {
+describe("leaderboard/client — buildCoachSubmission", () => {
   it("mappa ogni campo di ArchivedCoachCareer sui parametri della RPC (pista coach)", () => {
-    const payload = buildCoachSubmitPayload(COACH_ENTRY, "  Mister99  ", "device-xyz");
+    const payload = buildCoachSubmission(COACH_ENTRY);
 
     expect(payload).toEqual({
-      p_device_id: "device-xyz",
-      p_nickname: "Mister99",
       p_track: "coach",
       p_peak_rating: 72,
       p_trophy_count: 2,
@@ -110,16 +106,16 @@ describe("leaderboard/client — buildCoachSubmitPayload", () => {
   });
 
   it("normalizza archetypeId assente a null", () => {
-    const payload = buildCoachSubmitPayload({ ...COACH_ENTRY, archetypeId: undefined }, "Nick", "d");
+    const payload = buildCoachSubmission({ ...COACH_ENTRY, archetypeId: undefined });
     expect(payload.p_archetype_id).toBeNull();
   });
 
   it("normalizza trophyBreakdown/awardBreakdown assenti ad array vuoti (voci d'archivio precedenti a questo campo)", () => {
-    const payload = buildCoachSubmitPayload(
-      { ...COACH_ENTRY, trophyBreakdown: undefined, awardBreakdown: undefined },
-      "Nick",
-      "d",
-    );
+    const payload = buildCoachSubmission({
+      ...COACH_ENTRY,
+      trophyBreakdown: undefined,
+      awardBreakdown: undefined,
+    });
     expect(payload.p_trophy_breakdown).toEqual([]);
     expect(payload.p_award_breakdown).toEqual([]);
   });
@@ -150,94 +146,73 @@ describe("leaderboard/client — rete (env stubbate, modulo reimportato)", () =>
       expect(mod.isLeaderboardConfigured()).toBe(true);
     });
 
-    it("submitPlayerCareerRank chiama l'RPC di submit con gli header/parametri giusti", async () => {
-      const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    const OUTCOME = { careerScore: 940, bestScore: 1200, isRecord: false, position: 4 };
+
+    function stubFetch(response: object) {
+      const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, text: async () => "", ...response });
       vi.stubGlobal("fetch", fetchMock);
+      return fetchMock;
+    }
 
+    it("publishCareer chiama la RPC con chiave, dispositivo e nickname ripulito", async () => {
+      const fetchMock = stubFetch({ json: async () => OUTCOME });
       const mod = await import("./client");
-      const result = await mod.submitPlayerCareerRank(PLAYER_ENTRY, "Nick", "device-abc");
+      const result = await mod.publishCareer(buildPlayerSubmission(PLAYER_ENTRY), "  Nick  ", "device-abc");
 
-      expect(result).toEqual({ ok: true, value: true });
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({ ok: true, value: OUTCOME });
       const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe("https://test.supabase.co/rest/v1/rpc/myroad_submit_career_rank");
-      expect(init.method).toBe("POST");
+      expect(url).toBe("https://test.supabase.co/rest/v1/rpc/myroad_publish_career");
       expect(init.headers.apikey).toBe("test-anon-key");
-      expect(init.headers.Authorization).toBe("Bearer test-anon-key");
-      expect(init.headers.Prefer).toBe("return=minimal");
-      const body = JSON.parse(init.body);
-      expect(body.p_nickname).toBe("Nick");
-      expect(body.p_track).toBe("player");
-    });
-
-    it("submitCoachCareerRank chiama la stessa RPC con track='coach'", async () => {
-      const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
-      vi.stubGlobal("fetch", fetchMock);
-
-      const mod = await import("./client");
-      const result = await mod.submitCoachCareerRank(COACH_ENTRY, "Mister99", "device-xyz");
-
-      expect(result).toEqual({ ok: true, value: true });
-      const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe("https://test.supabase.co/rest/v1/rpc/myroad_submit_career_rank");
-      const body = JSON.parse(init.body);
-      expect(body.p_nickname).toBe("Mister99");
-      expect(body.p_track).toBe("coach");
-    });
-
-    it("submitPlayerCareerRank ritorna ok:false su risposta non-ok, senza lanciare", async () => {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue({ ok: false, status: 400, text: async () => "" }),
-      );
-      const mod = await import("./client");
-      const result = await mod.submitPlayerCareerRank(PLAYER_ENTRY, "Nick", "device-abc");
-      expect(result).toEqual({ ok: false, error: "http-400" });
-    });
-
-    it("submitPlayerCareerRank riconosce il rifiuto per nickname già in uso (trigger myroad_claim_nickname)", async () => {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue({
-          ok: false,
-          status: 409,
-          text: async () => JSON.stringify({ code: "23505", message: "NICKNAME_TAKEN" }),
-        }),
-      );
-      const mod = await import("./client");
-      const result = await mod.submitPlayerCareerRank(PLAYER_ENTRY, "Nick", "device-abc");
-      expect(result).toEqual({ ok: false, error: "nickname-taken" });
-    });
-
-    it("checkNicknameAvailable chiama l'RPC e ritorna il booleano di disponibilità", async () => {
-      const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => true });
-      vi.stubGlobal("fetch", fetchMock);
-
-      const mod = await import("./client");
-      const result = await mod.checkNicknameAvailable("  Nick  ", "device-abc");
-
-      expect(result).toEqual({ ok: true, value: true });
-      const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe("https://test.supabase.co/rest/v1/rpc/myroad_nickname_available");
-      expect(JSON.parse(init.body)).toEqual({ p_nickname: "Nick", p_device_id: "device-abc" });
-    });
-
-    it("checkNicknameAvailable ritorna ok:false su errore di rete, senza lanciare", async () => {
-      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-      const mod = await import("./client");
-      await expect(mod.checkNicknameAvailable("Nick", "device-abc")).resolves.toEqual({
-        ok: false,
-        error: "network",
+      expect(JSON.parse(init.body)).toEqual({
+        ...buildPlayerSubmission(PLAYER_ENTRY),
+        p_nickname: "Nick",
+        p_device_id: "device-abc",
       });
     });
 
-    it("submitPlayerCareerRank ritorna ok:false su errore di rete, senza lanciare", async () => {
+    it.each([
+      [409, "NICKNAME_TAKEN", "nickname-taken"],
+      [400, "NICKNAME_REQUIRED", "nickname-required"],
+      [400, "CODE_INVALID", "code-invalid"],
+      [400, "altro", "http-400"],
+      [429, "RATE_LIMITED", "http-429"],
+    ])("traduce la risposta %i %s in %s", async (status, message, error) => {
+      stubFetch({ ok: false, status, text: async () => JSON.stringify({ message }) });
+      const mod = await import("./client");
+      await expect(mod.redeemProfileCode("CODE", "Nick", "device-abc")).resolves.toEqual({ ok: false, error });
+    });
+
+    it("saveProfileNickname ritorna ok:false su errore di rete, senza lanciare", async () => {
       vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
       const mod = await import("./client");
-      await expect(mod.submitPlayerCareerRank(PLAYER_ENTRY, "Nick", "device-abc")).resolves.toEqual({
-        ok: false,
-        error: "network",
+      await expect(mod.saveProfileNickname("Nick", "device-abc")).resolves.toEqual({ ok: false, error: "network" });
+    });
+
+    it("requestProfileCode chiama la funzione di invio con l'email ripulita", async () => {
+      const fetchMock = stubFetch({});
+      const mod = await import("./client");
+      await expect(mod.requestProfileCode(" gioco@example.test ", "device-abc")).resolves.toEqual({
+        ok: true,
+        value: true,
       });
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("https://test.supabase.co/functions/v1/myroad-send-code");
+      expect(JSON.parse(init.body)).toEqual({ email: "gioco@example.test", deviceId: "device-abc" });
+    });
+
+    it("requestProfileCode riporta il motivo del rifiuto", async () => {
+      stubFetch({ ok: false, status: 429, json: async () => ({ status: "wait" }) });
+      const mod = await import("./client");
+      await expect(mod.requestProfileCode("gioco@example.test", "device-abc")).resolves.toEqual({
+        ok: false,
+        error: "wait",
+      });
+    });
+
+    it("fetchMyRanking ritorna null se il profilo non ha punteggi", async () => {
+      stubFetch({ json: async () => [] });
+      const mod = await import("./client");
+      await expect(mod.fetchMyRanking("player", "device-abc")).resolves.toEqual({ ok: true, value: null });
     });
 
     it("fetchLeaderboard costruisce la query string corretta per pista", async () => {
@@ -249,7 +224,7 @@ describe("leaderboard/client — rete (env stubbate, modulo reimportato)", () =>
 
       const [url] = fetchMock.mock.calls[0];
       expect(url).toBe(
-        "https://test.supabase.co/rest/v1/myroad_career_ranks_public?select=*&track=eq.coach&order=career_score.desc,created_at.desc&limit=10",
+        "https://test.supabase.co/rest/v1/myroad_career_ranks_public?select=*&track=eq.coach&order=rank_position.asc&limit=10",
       );
     });
 
@@ -282,6 +257,7 @@ describe("leaderboard/client — rete (env stubbate, modulo reimportato)", () =>
         archetype_id: "leader",
         app_version: "0.16.0",
         career_score: 2200,
+        rank_position: 1,
         trophy_breakdown: [{ competition: "Serie A", count: 3, isNational: false }],
         award_breakdown: [{ type: "ballon-dor", count: 1 }],
       };
@@ -305,6 +281,7 @@ describe("leaderboard/client — rete (env stubbate, modulo reimportato)", () =>
           careerTitle: "Leggenda",
           archetypeId: "leader",
           careerScore: 2200,
+          position: 1,
           trophyBreakdown: [{ competition: "Serie A", count: 3, isNational: false }],
           awardBreakdown: [{ type: "ballon-dor", count: 1 }],
         });

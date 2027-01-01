@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Sockets;
 using System.Reflection;
 
 namespace MyRoadLauncher;
@@ -25,12 +24,19 @@ internal sealed class EmbeddedStaticServer : IDisposable
         [".woff2"] = "font/woff2",
     };
 
-    private readonly HttpListener _listener;
+    // Il localStorage del gioco (salvataggi, archivio, nickname) è legato all'origine, porta
+    // compresa: la porta deve restare la stessa a ogni avvio, altrimenti i dati sembrano spariti.
+    // Le successive servono solo se la prima è occupata, per esempio da una seconda finestra.
+    // Sotto 49152 per restare fuori dall'intervallo delle porte dinamiche di Windows.
+    private static readonly int[] PreferredPorts = [47623, 47624, 47625];
+
+    private HttpListener? _listener;
     private readonly Assembly _assembly;
     private readonly Dictionary<string, string> _resourcesByPath;
     private readonly CancellationTokenSource _cts = new();
 
-    public int Port { get; }
+    /// <summary>Porta in ascolto, valida dopo <see cref="Start"/>.</summary>
+    public int Port { get; private set; }
 
     public EmbeddedStaticServer()
     {
@@ -39,10 +45,6 @@ internal sealed class EmbeddedStaticServer : IDisposable
             .Where(name => name.StartsWith("wwwroot/", StringComparison.Ordinal)
                 || name.StartsWith("wwwroot.", StringComparison.Ordinal))
             .ToDictionary(NormalizeResourceName, name => name, StringComparer.OrdinalIgnoreCase);
-
-        Port = GetFreeLoopbackPort();
-        _listener = new HttpListener();
-        _listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
     }
 
     // csproj LogicalName può produrre "wwwroot/percorso/file.ext" (RecursiveDir con "/")
@@ -59,31 +61,44 @@ internal sealed class EmbeddedStaticServer : IDisposable
         return "/" + withoutPrefix.Replace('\\', '/');
     }
 
-    private static int GetFreeLoopbackPort()
-    {
-        var tcpListener = new TcpListener(IPAddress.Loopback, 0);
-        tcpListener.Start();
-        var port = ((IPEndPoint)tcpListener.LocalEndpoint).Port;
-        tcpListener.Stop();
-        return port;
-    }
-
     public void Start()
     {
-        _listener.Start();
-        _ = Task.Run(() => AcceptLoopAsync(_cts.Token));
+        HttpListenerException? lastError = null;
+        foreach (var port in PreferredPorts)
+        {
+            var listener = new HttpListener();
+            listener.Prefixes.Add($"http://127.0.0.1:{port}/");
+            try
+            {
+                listener.Start();
+            }
+            catch (HttpListenerException ex)
+            {
+                listener.Close();
+                lastError = ex;
+                continue;
+            }
+
+            _listener = listener;
+            Port = port;
+            _ = Task.Run(() => AcceptLoopAsync(listener, _cts.Token));
+            return;
+        }
+
+        throw new InvalidOperationException(
+            $"Le porte {string.Join(", ", PreferredPorts)} sono occupate da altri programmi.", lastError);
     }
 
-    private async Task AcceptLoopAsync(CancellationToken cancellationToken)
+    private async Task AcceptLoopAsync(HttpListener listener, CancellationToken cancellationToken)
     {
-        while (!cancellationToken.IsCancellationRequested && _listener.IsListening)
+        while (!cancellationToken.IsCancellationRequested && listener.IsListening)
         {
             HttpListenerContext context;
             try
             {
-                context = await _listener.GetContextAsync().ConfigureAwait(false);
+                context = await listener.GetContextAsync().ConfigureAwait(false);
             }
-            catch (Exception) when (cancellationToken.IsCancellationRequested || !_listener.IsListening)
+            catch (Exception) when (cancellationToken.IsCancellationRequested || !listener.IsListening)
             {
                 return;
             }
@@ -132,8 +147,7 @@ internal sealed class EmbeddedStaticServer : IDisposable
     public void Dispose()
     {
         _cts.Cancel();
-        _listener.Stop();
-        _listener.Close();
+        _listener?.Close();
         _cts.Dispose();
     }
 }

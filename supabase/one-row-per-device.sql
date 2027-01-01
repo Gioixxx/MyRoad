@@ -1,3 +1,4 @@
+-- SUPERATO da player-profiles.sql: resta solo come storia, da non eseguire.
 -- =====================================================================
 -- Incrementale: una riga per dispositivo in ogni tab della classifica.
 -- Da eseguire sul progetto Supabase GIA' esistente (NON rieseguire

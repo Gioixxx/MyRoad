@@ -14,7 +14,6 @@ import { ARCHETYPE_LABELS, deriveArchetype } from "@/lib/career/traits";
 import { summarizeAwards, summarizeTrophies } from "@/lib/career/trophy-breakdown";
 import { PLAY_STYLE_LABELS } from "@/lib/career/playstyles";
 import { isEligibleForCoachContinuity } from "@/lib/coach-career/bridge";
-import { isLeaderboardConfigured } from "@/lib/leaderboard/client";
 import type { PublishStatus } from "@/lib/leaderboard/types";
 import { cn } from "@/lib/utils";
 import { AwardBadge } from "./AwardBadge";
@@ -22,6 +21,7 @@ import { ClubCrest } from "./ClubCrest";
 import { CompetitionBadge } from "./CompetitionBadge";
 import { Jersey } from "./Jersey";
 import { PopularityMeter } from "./PopularityMeter";
+import { PublishStatusLine } from "./PublishStatusLine";
 
 const AMOUNT_FORMATTER = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
 
@@ -52,15 +52,6 @@ interface CareerSummaryProps {
   /** Se presente e la carriera è eleggibile (peakOvr ≥ soglia), mostra l'invito a continuare come allenatore. */
   onContinueAsCoach?: (entry: ArchivedCareer) => void;
 }
-
-const PUBLISH_STATUS_TEXT: Partial<Record<PublishStatus, string>> = {
-  loading: "Pubblico il tuo punteggio in classifica…",
-  done: "Punteggio pubblicato in classifica ✓",
-  error: "Impossibile pubblicare il punteggio in classifica.",
-  "error-nickname-taken":
-    "Questo nickname è già usato da un altro giocatore. Cambialo nelle Impostazioni per comparire in classifica.",
-  "skipped-no-nickname": "Imposta un nickname nelle Impostazioni per comparire in classifica.",
-};
 
 const CHIP_CLASS = "md-label px-2.5 py-0.5 text-[15px] tracking-[0.08em]";
 
@@ -122,7 +113,6 @@ export function CareerSummary({
 
   const provisionalEntry: ArchivedCareer = buildArchiveEntry(player);
   const hofWins = hallOfFameWinsFor(provisionalEntry, archive);
-  const publishStatusText = isLeaderboardConfigured() ? PUBLISH_STATUS_TEXT[publishStatus] : undefined;
   const canContinueAsCoach = Boolean(onContinueAsCoach) && isEligibleForCoachContinuity(provisionalEntry);
 
   return (
@@ -404,20 +394,7 @@ export function CareerSummary({
             Inizia carriera da allenatore
           </button>
         ) : null}
-        {publishStatusText ? (
-          <p
-            className={cn(
-              "text-sm sm:ml-auto",
-              publishStatus === "error" || publishStatus === "error-nickname-taken"
-                ? "text-(--color-error)"
-                : publishStatus === "done"
-                  ? "text-(--color-success)"
-                  : "text-(--color-text-muted)",
-            )}
-          >
-            {publishStatusText}
-          </p>
-        ) : null}
+        <PublishStatusLine status={publishStatus} />
       </footer>
     </div>
   );

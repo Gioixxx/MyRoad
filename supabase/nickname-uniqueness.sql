@@ -1,3 +1,4 @@
+-- SUPERATO da player-profiles.sql: resta solo come storia, da non eseguire.
 -- =====================================================================
 -- My Road - L'Ascesa — Unicità del nickname tra dispositivi diversi.
 -- Migrazione incrementale da eseguire UNA VOLTA nel SQL editor del progetto

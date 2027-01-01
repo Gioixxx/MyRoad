@@ -11,13 +11,13 @@ import {
   coachHallOfFameWinsFor,
   pickBestCoachCareerTitle,
 } from "@/lib/coach-career/coach-satisfaction";
-import { isLeaderboardConfigured } from "@/lib/leaderboard/client";
 import type { PublishStatus } from "@/lib/leaderboard/types";
 import { cn } from "@/lib/utils";
 import { ClubCrest } from "@/components/features/career/ClubCrest";
 import { CompetitionBadge } from "@/components/features/career/CompetitionBadge";
 import { MdButton } from "@/components/features/career/MdButton";
 import { PopularityMeter } from "@/components/features/career/PopularityMeter";
+import { PublishStatusLine } from "@/components/features/career/PublishStatusLine";
 import { CoachHistoryTable } from "./CoachHistoryTable";
 
 const AMOUNT_FORMATTER = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
@@ -35,15 +35,6 @@ const HOF_WIN_LABELS: Record<"highestReputation" | "mostTrophies" | "richest" | 
   mostTrophies: "più trofei",
   richest: "patrimonio più alto",
   mostPopular: "popolarità più alta",
-};
-
-const PUBLISH_STATUS_TEXT: Partial<Record<PublishStatus, string>> = {
-  loading: "Pubblico il tuo punteggio in classifica…",
-  done: "Punteggio pubblicato in classifica ✓",
-  error: "Impossibile pubblicare il punteggio in classifica.",
-  "error-nickname-taken":
-    "Questo nickname è già usato da un altro giocatore. Cambialo nelle Impostazioni per comparire in classifica.",
-  "skipped-no-nickname": "Imposta un nickname per comparire in classifica.",
 };
 
 const CHIP_CLASS = "md-label px-2.5 py-0.5 text-[15px] tracking-[0.08em]";
@@ -107,7 +98,6 @@ export function CoachSummary({
 
   const provisionalEntry: ArchivedCoachCareer = buildCoachArchiveEntry(coach);
   const hofWins = coachHallOfFameWinsFor(provisionalEntry, archive);
-  const publishStatusText = isLeaderboardConfigured() ? PUBLISH_STATUS_TEXT[publishStatus] : undefined;
 
   return (
     <div className="animate-step-in flex min-w-0 flex-1 flex-col gap-5 pb-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
@@ -247,20 +237,7 @@ export function CoachSummary({
             Menu
           </MdButton>
         ) : null}
-        {publishStatusText ? (
-          <p
-            className={cn(
-              "text-sm sm:ml-auto",
-              publishStatus === "error" || publishStatus === "error-nickname-taken"
-                ? "text-(--color-error)"
-                : publishStatus === "done"
-                  ? "text-(--color-success)"
-                  : "text-(--color-text-muted)",
-            )}
-          >
-            {publishStatusText}
-          </p>
-        ) : null}
+        <PublishStatusLine status={publishStatus} />
       </footer>
     </div>
   );

@@ -5,13 +5,13 @@ import { TrendingDown, TrendingUp } from "lucide-react";
 import type { ArchivedCareer, GameSpeed, Player, PlayerIdentity } from "@/types/career";
 import { useCareerGame, type CycleOutcomeSummary } from "@/hooks/useCareerGame";
 import { useBackgroundMusic } from "@/hooks/useBackgroundMusic";
+import { useCareerPublish } from "@/hooks/useCareerPublish";
 import { useLeaderboardSettings } from "@/hooks/useLeaderboardSettings";
 import { usePrefersReducedMotion } from "@/hooks/useMotion";
 import { AWARD_LABELS } from "@/lib/career/award-labels";
 import { buildArchiveEntry, loadArchive } from "@/lib/career/storage";
-import { submitPlayerCareerRank } from "@/lib/leaderboard/client";
-import { isValidNickname } from "@/lib/leaderboard/settings";
-import type { PublishStatus } from "@/lib/leaderboard/types";
+import { buildPlayerSubmission } from "@/lib/leaderboard/client";
+import type { LeaderboardProfile } from "@/lib/leaderboard/types";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/Button";
 import { cn, withBasePath } from "@/lib/utils";
@@ -384,8 +384,8 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
   const { state, startCareer, chooseOption, setTrainingFocus, restart, isResuming } = useCareerGame();
   const prefersReducedMotion = usePrefersReducedMotion();
   const { audioRef, volume, muted, setVolume, setMuted } = useBackgroundMusic();
-  const { nickname, deviceId, setNickname } = useLeaderboardSettings();
-  const [publishStatus, setPublishStatus] = useState<PublishStatus>("idle");
+  const { nickname, deviceId, emailLinked, setNickname, applyProfile } = useLeaderboardSettings();
+  const { publishStatus, publish, retry: retryPublish, reset: resetPublish } = useCareerPublish(nickname, deviceId);
   const autoPublishRef = useRef(false);
 
   // Letto in un effect (non lazy initializer) per lo stesso motivo di useCareerGame: window non
@@ -415,22 +415,17 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
     if (!state?.retired || autoPublishRef.current) return;
     autoPublishRef.current = true;
 
-    if (!isValidNickname(nickname)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- invio automatico, vedi sopra
-      setPublishStatus("skipped-no-nickname");
-      return;
-    }
+    publish(buildPlayerSubmission(buildArchiveEntry(state.player)));
+  }, [state?.retired, state?.player, publish]);
 
-    setPublishStatus("loading");
-    const entry = buildArchiveEntry(state.player);
-    submitPlayerCareerRank(entry, nickname, deviceId).then((result) => {
-      if (result.ok) {
-        setPublishStatus("done");
-      } else {
-        setPublishStatus(result.error === "nickname-taken" ? "error-nickname-taken" : "error");
-      }
-    });
-  }, [state?.retired, state?.player, nickname, deviceId]);
+  // Un profilo appena salvato o collegato sblocca le carriere rimaste in coda per il nickname.
+  const handleProfile = useCallback(
+    (profile: LeaderboardProfile) => {
+      applyProfile(profile);
+      retryPublish(profile.nickname);
+    },
+    [applyProfile, retryPublish],
+  );
 
   useEffect(() => {
     return () => {
@@ -489,10 +484,10 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
     (identity: PlayerIdentity) => {
       if (!speed) return;
       autoPublishRef.current = false;
-      setPublishStatus("idle");
+      resetPublish();
       startCareer(identity, speed);
     },
-    [speed, startCareer],
+    [speed, startCareer, resetPublish],
   );
 
   const handleRestart = useCallback(() => {
@@ -690,6 +685,8 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
                 nickname={nickname}
                 onNicknameChange={setNickname}
                 deviceId={deviceId}
+                emailLinked={emailLinked}
+                onProfile={handleProfile}
                 onBack={handleGoMenu}
               />
             </div>
@@ -718,6 +715,7 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
                 nickname={nickname}
                 onNicknameChange={setNickname}
                 deviceId={deviceId}
+                onProfile={handleProfile}
               />
             </div>
           ) : null}
@@ -734,7 +732,7 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
 
           {!showPlaying && step === "leaderboard" ? (
             <div key="step-leaderboard" className="animate-step-in">
-              <Leaderboard onBack={handleBackFromArchive} />
+              <Leaderboard deviceId={deviceId} onBack={handleBackFromArchive} />
             </div>
           ) : null}
 

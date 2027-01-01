@@ -5,11 +5,13 @@ import type { PlayerIdentity, Position, PreferredFoot } from "@/types/career";
 import { countries } from "@/data/countries";
 import { POSITION_LABELS, POSITION_NAMES } from "@/lib/career/position-labels";
 import { loadLastIdentity } from "@/lib/last-identity";
-import { checkNicknameAvailable, isLeaderboardConfigured } from "@/lib/leaderboard/client";
+import { isLeaderboardConfigured } from "@/lib/leaderboard/client";
 import { isValidNickname } from "@/lib/leaderboard/settings";
+import type { LeaderboardProfile } from "@/lib/leaderboard/types";
 import { cn } from "@/lib/utils";
 import { JerseyCard } from "./JerseyCard";
 import { NationalitySelect } from "./NationalitySelect";
+import { NicknameField, type NicknameState } from "./NicknameField";
 import { PositionPicker } from "./PositionPicker";
 
 interface IdentityFormProps {
@@ -17,8 +19,9 @@ interface IdentityFormProps {
   /** Nickname per la classifica globale — obbligatorio se la classifica è configurata. */
   nickname: string;
   onNicknameChange: (nickname: string) => void;
-  /** Identità anonima per-dispositivo, per il controllo di disponibilità del nickname. */
+  /** Identità anonima del dispositivo. */
   deviceId: string;
+  onProfile: (profile: LeaderboardProfile) => void;
 }
 
 interface FormErrors {
@@ -28,8 +31,6 @@ interface FormErrors {
   position?: string;
   nickname?: string;
 }
-
-type NicknameAvailability = "idle" | "checking" | "available" | "taken" | "unknown";
 
 const LABEL_CLASS = "md-label mb-1.5 block text-sm text-(--color-text-muted)";
 
@@ -64,7 +65,7 @@ function FormField({
   );
 }
 
-export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }: IdentityFormProps) {
+export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId, onProfile }: IdentityFormProps) {
   const [lastIdentity] = useState(() => loadLastIdentity());
   const [lastName, setLastName] = useState(lastIdentity?.lastName ?? "");
   const [number, setNumber] = useState<number | null>(lastIdentity?.number ?? 10);
@@ -72,24 +73,12 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
   const [nationality, setNationality] = useState<string | null>(lastIdentity?.nationality ?? null);
   const [position, setPosition] = useState<Position | null>(lastIdentity?.position ?? null);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [nicknameAvailability, setNicknameAvailability] = useState<NicknameAvailability>("idle");
+  const [nicknameState, setNicknameState] = useState<NicknameState>("idle");
 
   const country = countries.find((c) => c.name === nationality);
 
   function clearError(field: keyof FormErrors) {
     setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
-  }
-
-  function handleNicknameBlur() {
-    if (!isLeaderboardConfigured() || !isValidNickname(nickname)) return;
-    setNicknameAvailability("checking");
-    checkNicknameAvailable(nickname, deviceId).then((result) => {
-      if (!result.ok) {
-        setNicknameAvailability("unknown");
-      } else {
-        setNicknameAvailability(result.value ? "available" : "taken");
-      }
-    });
   }
 
   function handleSubmit() {
@@ -102,8 +91,8 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
     if (!position) nextErrors.position = "Seleziona un ruolo in campo.";
     if (isLeaderboardConfigured() && !isValidNickname(nickname)) {
       nextErrors.nickname = "Inserisci un nickname (2-20 caratteri) per la classifica globale.";
-    } else if (nicknameAvailability === "taken") {
-      nextErrors.nickname = "Questo nickname è già usato da un altro giocatore. Scegline un altro.";
+    } else if (nicknameState === "taken") {
+      nextErrors.nickname = "Questo nickname è già in uso. Scegline un altro o collega il tuo profilo.";
     }
 
     setErrors(nextErrors);
@@ -203,30 +192,24 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
         </FormField>
 
         {isLeaderboardConfigured() ? (
-          <FormField label="Nickname (classifica globale)" htmlFor="nickname" error={errors.nickname}>
-            <input
-              id="nickname"
-              value={nickname}
-              onChange={(e) => {
-                onNicknameChange(e.target.value);
-                setNicknameAvailability("idle");
-                clearError("nickname");
-              }}
-              onBlur={handleNicknameBlur}
-              maxLength={20}
-              placeholder="Es. Fenomeno99"
-              className="md-input w-full px-3.5 text-base"
-            />
-            {!errors.nickname && nicknameAvailability === "checking" ? (
-              <p className="text-xs text-(--color-text-muted)">Controllo disponibilità…</p>
-            ) : null}
-            {!errors.nickname && nicknameAvailability === "taken" ? (
-              <p className="text-xs text-(--color-error)">Nickname già in uso da un altro giocatore.</p>
-            ) : null}
-            {!errors.nickname && nicknameAvailability === "available" ? (
-              <p className="text-xs text-(--color-success)">Nickname disponibile.</p>
-            ) : null}
-          </FormField>
+          <NicknameField
+            id="nickname"
+            label="Nickname (classifica globale)"
+            placeholder="Es. Fenomeno99"
+            nickname={nickname}
+            onNicknameChange={(value) => {
+              onNicknameChange(value);
+              clearError("nickname");
+            }}
+            deviceId={deviceId}
+            state={nicknameState}
+            onStateChange={setNicknameState}
+            onProfile={(profile) => {
+              clearError("nickname");
+              onProfile(profile);
+            }}
+            error={errors.nickname}
+          />
         ) : null}
       </div>
 

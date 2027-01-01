@@ -15,6 +15,7 @@ Termini, entità, regole di business del progetto. Decisioni correlate in [[deci
 - **Trophy / Award**: trofei di club/nazionale (nome reale competizione) vs premi individuali (Pallone d'Oro, capocannoniere, ecc.).
 - **PersonalRecords / OvrMilestone / SeasonTitleEntry** (`types/career.ts`, logica in `lib/career/satisfaction.ts`): record personali del giocatore (miglior stagione per gol/assist/presenze, picco valore di mercato, età prima convocazione), soglie OVR celebrate (60/70/80/85/90) e titoli di stagione assegnati a fine ciclo (8 varianti, es. "Campione"/"Rivelazione"/"Anno difficile") — vedi [[decisions]].
 - **ArchivedCareer / Hall of Fame**: ogni carriera ritirata viene archiviata (`carriera:archive`, cap FIFO 100); `computeHallOfFame` seleziona su tutto l'archivio la carriera con OVR più alto, più trofei, più ricca e più popolare — mostrate con badge "HoF" in `CareerArchive.tsx`.
+- **Profilo classifica** (`myroad_profiles`): possiede il nickname; più dispositivi, email facoltativa per recuperarlo. Distinto dalle carriere locali, che restano sul dispositivo.
 
 ## Glossario
 | Termine | Definizione nel progetto |

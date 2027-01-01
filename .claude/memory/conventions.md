@@ -43,3 +43,9 @@ Pattern e regole specifiche del progetto. Workaround che generano debito → [[t
   (`lib/shared/club-article.ts`, forme `il`/`Il`/`al`/`dal`/`del`/`sul`); per i
   campionati `withLeagueArticle`. Un nuovo club femminile che inizia per
   consonante va aggiunto a `FEMININE_CLUB_NAMES`.
+- **Classifica**: pubblicare solo con `useCareerPublish` (passa dalla coda) e usare `NicknameField` per
+  ogni campo nickname. Mai esporre `device_id`: è la credenziale del dispositivo.
+- **Funzione SQL `stable` chiamata nella stessa istruzione di una che scrive**: non vede le righe appena
+  create. Servono due istruzioni in plpgsql.
+- **SQL distruttivo su Supabase**: il connettore chiede una conferma che in sessione si annulla da sola;
+  va eseguito nell'SQL Editor, dall'utente o nel suo Chrome con il suo consenso.

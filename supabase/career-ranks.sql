@@ -1,3 +1,4 @@
+-- SUPERATO da player-profiles.sql: resta solo come storia, da non eseguire.
 -- =====================================================================
 -- My Road - L'Ascesa — Classifica globale A PUNTEGGIO (piano "Due classifiche", Fase 5).
 -- Migrazione incrementale da eseguire UNA VOLTA nel SQL editor del progetto Supabase,

@@ -1,3 +1,4 @@
+-- SUPERATO da player-profiles.sql: resta solo come storia, da non eseguire.
 -- =====================================================================
 -- Fixup post-verifica career-ranks-trophy-detail.sql — da eseguire UNA VOLTA dopo quella
 -- migrazione, solo se non già eseguito. Due cose distinte, trovate verificando dal vivo via
