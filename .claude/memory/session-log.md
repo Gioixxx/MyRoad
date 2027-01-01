@@ -9,6 +9,13 @@ Snapshot automatici del lavoro in corso, salvati da `save_context.py` su PreComp
 (feature `enforcementHooks`) e ricaricati all'avvio da `session_start.py`. Gestito automaticamente:
 le entry sotto sono sovrascritte per `sessionId` (rolling, ultime ~10). Vedi [[sprint]] per i task attivi.
 
+<!-- session:ba10cd1b-b7eb-4122-8c90-150d473c4609 -->
+### Sessione — 2026-10-30
+- **Branch:** main · **Quando:** 2026-10-30→2026-10-30
+- **Ultima richiesta:** Sì, cancellali
+- **File toccati:** types/kit.ts, data/club-kits.ts, data/national-kits.ts, career/club-colors.ts, career/kits.ts, career/kits.test.ts, career/Jersey.tsx, career/JerseyCard.tsx, career/ResumeCareerCard.tsx, career/MainMenu.tsx, career/PositionPicker.tsx, scratchpad/identity_render.tsx, scratchpad/patch_identity.py, scratchpad/patch_game3.py, career/CareerGame.tsx
+- **Comandi:** git; cd; cat; ls; sed; grep; for; npx; python; S=/c/Users/Gioix/AppData/Local/Temp/claude/C--Dev-Carriera/ba10cd1b-b7eb-4122-8c90-150d473c4609/scratchpad
+
 <!-- session:e06e4f2a-a757-43de-82a5-88bbd74b9141 -->
 ### Sessione — 2026-10-30
 - **Branch:** main · **Quando:** 2026-10-30→2026-10-30
@@ -66,10 +73,3 @@ le entry sotto sono sovrascritte per `sessionId` (rolling, ultime ~10). Vedi [[s
 - **Ultima richiesta:** poi committa pushia e mergia sul main in modo da rilasciare appena hai fatto
 - **File toccati:** career/PlayerCard.tsx, career/CareerTable.tsx, career/CareerSummary.tsx, career/CareerGame.tsx, career/MomentOverlay.tsx, career/decisions.ts, career/satisfaction.ts, coach-career/decisions.ts, career/loop.test.ts, career/Leaderboard.tsx, supabase/nickname-uniqueness.sql, supabase/schema.sql, leaderboard/client.ts, leaderboard/types.ts, career/IdentityForm.tsx
 - **Comandi:** git; powershell; grep; npx; pwd;; npm; cat; ls; "$LOCALAPPDATA/Android/Sdk/build-tools"/*/aapt2.exe; export
-
-<!-- session:ab22d50b-da38-489f-b307-2e6568ad35f5 -->
-### global-leaderboard-crossuser — 2026-08-14
-- **Branch:** main · **Quando:** 2026-08-13→2026-08-14
-- **Ultima richiesta:** procediamo con commit, push e release aggiorna la info a schermo
-- **File toccati:** career/PlayerCard.tsx, memory/decisions.md, memory/backlog.md, memory/MEMORY.md, Carriera/package.json, memory/sprint.md, plans/luminous-jingling-locket.md, supabase/schema.sql, Carriera/.gitignore, Carriera/.env, leaderboard/types.ts, leaderboard/settings.ts, leaderboard/client.ts, hooks/useLeaderboardSettings.ts, career/Leaderboard.tsx
-- **Comandi:** git; ls; find; netstat; npx; wc; adb; test; grep; sed

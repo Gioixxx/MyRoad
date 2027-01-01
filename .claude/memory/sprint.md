@@ -912,6 +912,23 @@ Stato lavoro in corso. Aggiornato con /sprint. Backlog in [[backlog]], debito in
   `tsc`/eslint puliti, verificato a fondo dal vivo contro Supabase live (nessun playtest nel
   browser in questo giro — vedi [[tech-debt]]).
 
+- [x] **Restyling "Matchday" della schermata di gioco calciatore** (2026-10-30, commit `4672a41`): scelta dall'utente tra tre proposte su una tela Design
+  (https://claude.ai/artifact/HaqoDQJqY31ixvUBJmttdD). Grafica stile diretta TV con i colori
+  reali dei club (`lib/career/club-colors.ts`, `data/club-colors.ts`: 145 club su 264 da
+  TheSportsDB, gli altri usano l'oro del tema). Verificato nel browser desktop/mobile/chiaro/
+  scuro, 665 test verdi.
+- [x] **Restyling Matchday fase 2 — maglia vettoriale, menu, identità, riepilogo** (2026-10-30,
+  commit `ba1441a`, `201e011`, `a73671d`, `6429e1b`, pushati): maglia SVG nei colori di club e
+  nazionale, menu con la card "Carriera in corso", identità a tre colonne, riepilogo col nastro
+  anno per anno. Il file di piano `restyling-matchday-fase2.md` non esiste più.
+- [x] **Restyling Matchday — schermate di contorno, allenatore e overlay** (2026-10-30, commit
+  `44cffed`, `eed5fa9`, non pushati al 2027-01-01): ritmo, impostazioni, archivio, classifica,
+  tutta la modalità allenatore e gli overlay dei momenti. 681 test verdi e `tsc` pulito, rieseguiti
+  il 2027-01-01. Nessuna verifica nel browser annotata per la fase 2 e per questi commit, vedi
+  [[tech-debt]].
+- [ ] **Release v0.19.0**: versione già portata a 0.19.0 (`e5e6e4c`, non pushato). Restano verifica
+  nel browser, push (pubblica subito anche GitHub Pages), tag, exe e APK rigenerati, release GitHub.
+
 ## Note tecniche emerse in fase 6
 - jsdom 30 + Node 22+ non espone `window.localStorage` di default (ExperimentalWarning nativa) — polyfill minimale in `vitest.setup.ts`, non è un problema di codice applicativo
 - `ClubStint` ora ha un campo `ovr` (OVR del giocatore alla fine di quel ciclo) — necessario per la CareerTable, che deve mostrare l'OVR storico per riga, non quello attuale

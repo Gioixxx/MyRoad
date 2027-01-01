@@ -970,3 +970,13 @@ Registro scelte tecniche con motivazioni.
   rivendicazioni nickname associate). **Non verificato in questo giro**: nessun playtest nel
   browser (creare una carriera reale con più trofei/premi e vedere il pannello espanso renderizzato
   con dati veri, non solo test/REST) — vedi [[tech-debt]] se si vuole chiudere anche quel punto.
+
+### Restyling "Matchday" esteso a tutta l'app, con maglia vettoriale al posto della foto
+- **Data:** 2026-10-30 (voce scritta il 2027-01-01 a partire dai commit)
+- **Decisione:** lo stile "diretta TV" scelto dall'utente per la schermata di gioco è stato esteso a
+  tutte le schermate di calciatore e allenatore. La maglia è un SVG (`Jersey.tsx`) con sei fantasie;
+  colori da `CLUB_COLORS`, fantasie scritte a mano per 40 club e per le nazionali, verde e oro come
+  ripiego per svincolati e club senza colori. Rimossi `JerseyBadge.tsx` e `public/jersey/base.webp`.
+- **Impatto:** `src/lib/career/{kits,club-colors,summary}.ts`, `src/data/{club-kits,national-kits}.ts`,
+  `src/types/kit.ts`, `MdButton.tsx`, `ResumeCareerCard.tsx`, componenti `career/` e `coach/`.
+  Archivio e classifica si aprono anche dal menu; il riepilogo allenatore ha il bottone "Menu".

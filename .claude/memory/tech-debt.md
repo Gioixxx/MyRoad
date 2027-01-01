@@ -411,8 +411,20 @@ Registro debito tecnico con priorità. Aggiornato da /session-end. Origine spess
   diversi (club+coppa+nazionale) e almeno un premio, verificare il pannello espanso in Classifica
   per entrambe le piste.
 
+### Restyling Matchday: fase 2, allenatore e overlay senza verifica nel browser annotata
+- **Priorità:** Media
+- **Area:** `src/components/features/career/`, `src/components/features/coach/`
+- **Data:** 2027-01-01
+- **Descrizione:** per i commit da `ba1441a` a `eed5fa9` (2026-10-30) la memoria non riporta alcuna
+  verifica nel browser; risulta verificata solo la schermata di gioco calciatore (`4672a41`).
+- **Perché rimandato:** la sessione si è chiusa senza aggiornare la memoria: la verifica potrebbe
+  essere stata fatta ma non scritta.
+- **Impatto:** medio, sono quasi tutte le schermate e i test automatici non vedono i difetti di layout.
+- **Risoluzione:** prima della v0.19.0 provare entrambe le modalità su desktop e mobile, in tema
+  chiaro e scuro, fino al ritiro, bloccando prima le richieste verso Supabase (vedi [[conventions]]).
+
 ## Priorità
-- **Media:** pass di game-feel v0.11.0 non verificato nel browser; nessun modo per abbandonare
+- **Media:** restyling Matchday senza verifica nel browser annotata; pass di game-feel v0.11.0 non verificato nel browser; nessun modo per abbandonare
   una carriera allenatore in corso dall'UI; nessun blocco/feature-flag per la pubblicazione in
   classifica durante test locale; dettaglio trofei/premi in classifica non verificato nel browser
   (vedi sopra)
