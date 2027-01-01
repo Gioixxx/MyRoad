@@ -1,7 +1,7 @@
 ---
 type: tech-debt
 tags: [memory, tech-debt]
-updated: [2026-08-21]
+updated: [2027-01-01]
 ---
 
 # Tech Debt
@@ -268,26 +268,13 @@ Registro debito tecnico con priorità. Aggiornato da /session-end. Origine spess
   versi e innescare gli eventi condizionati; forzare età≥29 con attributi pace/physical già calati
   per vedere la riconversione di ruolo.
 
-### Classifica globale v0.12.0 non verificata dall'eseguibile desktop
+### Pubblicazione di una carriera mai provata dall'eseguibile desktop
 - **Priorità:** Bassa
-- **Area:** `launcher/MyRoadLauncher/` (WebView2), `src/lib/leaderboard/client.ts`
-- **Data:** 2026-08-14
-- **Descrizione:** la classifica globale (vedi [[decisions]], "Classifica globale cross-utente")
-  è stata verificata approfonditamente su `localhost` e sul sito GitHub Pages pubblicato (submit
-  reali + fetch reali contro il progetto Supabase). L'eseguibile desktop è stato avviato con
-  successo (processo partito, titolo finestra corretto) ma **senza conferma visiva** che
-  submit/fetch funzionino da quella finestra WebView2 nativa — nessuno strumento disponibile in
-  sessione per ispezionarla (non è un tab Chrome).
-- **Perché rimandato:** rischio basso — è lo stesso identico bundle statico già verificato
-  funzionante su web, e la ricerca iniziale di questa feature aveva già confermato che il loopback
-  server del launcher (`EmbeddedStaticServer.cs`) non ha CSP/restrizioni di rete che potrebbero
-  bloccare un `fetch()` esterno.
-- **Impatto:** minimo — se ci fosse un problema specifico al runtime WebView2, si scoprirebbe alla
-  prima carriera giocata sull'exe da un utente reale (comportamento identico su web/Android già
-  verificato, nessun codice diverso per piattaforma).
-- **Risoluzione suggerita:** in una futura sessione, aprire `dist/MyRoad.exe`, giocare una
-  carriera fino al ritiro e verificare a schermo lo stato "Punteggio pubblicato ✓", poi controllare
-  la schermata Classifica.
+- **Area:** `launcher/MyRoadLauncher/`, `src/lib/leaderboard/`
+- **Data:** 2026-08-14, ristretta il 2027-01-01
+- **Descrizione:** nella finestra vera dell'exe 0.20.0 la classifica si legge. L'invio di un punteggio lì non
+  è stato provato: il codice è lo stesso già provato nel browser.
+- **Risoluzione:** giocare una carriera fino al ritiro dall'exe.
 
 ### "Nuova carriera" allenatore su una carriera continuity-seedata non verificato dal vivo
 - **Priorità:** Bassa
@@ -412,13 +399,31 @@ Registro debito tecnico con priorità. Aggiornato da /session-end. Origine spess
   non c'è modo dal gioco di scollegare un dispositivo.
 - **Risoluzione:** solo se serve.
 
+### Codici via email: tetto giornaliero unico per tutti
+- **Priorità:** Media
+- **Area:** `myroad_reserve_code` in `supabase/player-profiles.sql`, `supabase/functions/myroad-send-code/`
+- **Data:** 2027-01-01
+- **Descrizione:** oltre 100 codici in un giorno nessuno ne riceve altri, e il limite per dispositivo si basa
+  su un identificativo dichiarato dal client.
+- **Risoluzione:** aggiungere un limite per indirizzo IP nella funzione.
+
+### Codici via email: dipendenze e prove
+- **Priorità:** Bassa
+- **Area:** `supabase/`
+- **Data:** 2027-01-01
+- **Descrizione:** la casella è quella di GestionaleTabacchi, quindi un errore in `reporting_config` ferma
+  anche i codici del gioco. SQL e funzione email non hanno test automatici, sono provati a mano.
+  `myroad_nickname_available` e `myroad_submit_career_rank` servono solo alle versioni fino alla 0.19.0.
+- **Risoluzione:** test contro un Postgres locale alla prossima modifica dello schema; togliere le due
+  funzioni quando quelle versioni non sono più in uso.
+
 ## Priorità
 - **Media:** pass di game-feel v0.11.0 non verificato nel browser; nessun modo per abbandonare
   una carriera allenatore in corso dall'UI; nessun blocco/feature-flag per la pubblicazione in
-  classifica durante test locale
+  classifica durante test locale; tetto giornaliero dei codici via email unico per tutti
   (vedi sopra)
-- **Bassa:** rifiniture rimaste del restyling Matchday; pattern `min-h-0` non condizionato ricorrente; classifica globale non verificata
-  dall'eseguibile desktop; "Nuova carriera" allenatore su carriera continuity-seedata non
+- **Bassa:** rifiniture rimaste del restyling Matchday; pattern `min-h-0` non condizionato ricorrente; pubblicazione non provata
+  dall'eseguibile desktop; dipendenze e prove dei codici via email; "Nuova carriera" allenatore su carriera continuity-seedata non
   verificato dal vivo; duplicazione bottone continuità allenatore; nessuna persistenza ultima
   identità allenatore (vedi sopra)
 

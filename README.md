@@ -12,7 +12,7 @@
 
 ### Cos'è My Road - L'Ascesa
 
-My Road - L'Ascesa è un gioco browser/desktop in cui guidi la carriera di un calciatore attraverso scelte narrative, statistiche, trasferimenti, trofei e convocazioni in nazionale. Tutto in italiano, con nomi reali di club, leghe e competizioni. Nessun backend: i salvataggi restano nel browser o nell'eseguibile locale.
+My Road - L'Ascesa è un gioco browser/desktop in cui guidi la carriera di un calciatore attraverso scelte narrative, statistiche, trasferimenti, trofei e convocazioni in nazionale. Tutto in italiano, con nomi reali di club, leghe e competizioni. Le carriere si salvano solo sul dispositivo; online ci sono la classifica globale e, se vuoi, il collegamento di più dispositivi via email.
 
 ### Come giocare
 
@@ -30,6 +30,7 @@ L'eseguibile **non** è committato nel repository (vedi `.gitignore`): si distri
 - 124 club in 9 paesi, con stemmi e badge competizioni via hotlink
 - Archivio multi-carriera, Hall of Fame, record personali e titoli di stagione
 - Overlay celebrativi per trofei, premi individuali e convocazioni
+- Classifica globale per calciatori e allenatori, con lo stesso nickname su più dispositivi
 - Dark mode, musica di sottofondo e salvataggio locale (localStorage)
 
 ### Stack tecnologico
@@ -37,7 +38,8 @@ L'eseguibile **non** è committato nel repository (vedi `.gitignore`): si distri
 - Next.js 16 (App Router) · React 19 · TypeScript
 - Tailwind CSS v4
 - Vitest · Testing Library
-- Export statico (`output: "export"`) — nessuna API route né backend
+- Export statico (`output: "export"`) — nessuna API route
+- Supabase per classifica e profili: schema in [`supabase/player-profiles.sql`](supabase/player-profiles.sql), codici via email in `supabase/functions/`
 - Launcher Windows: .NET 10 + WebView2 (dettagli in [`launcher/README.md`](launcher/README.md))
 
 ### Sviluppo locale
@@ -125,7 +127,7 @@ Tutte le immagini di stemmi/badge/bandiere/trofei sono in hotlink a fonti estern
 
 ### What is My Road - L'Ascesa
 
-My Road - L'Ascesa is a browser/desktop game where you guide a footballer's career through narrative choices, stats, transfers, trophies, and national team call-ups. Fully in Italian, with real club, league, and competition names. No backend: saves stay in the browser or local executable.
+My Road - L'Ascesa is a browser/desktop game where you guide a footballer's career through narrative choices, stats, transfers, trophies, and national team call-ups. Fully in Italian, with real club, league, and competition names. Careers are saved only on your device; the global leaderboard and the optional email linking of several devices are online.
 
 ### How to play
 
@@ -143,6 +145,7 @@ The executable is **not** committed to the repository (see `.gitignore`): it is 
 - 124 clubs across 9 countries, with crests and competition badges via hotlink
 - Multi-career archive, Hall of Fame, personal records, and season titles
 - Celebratory overlays for trophies, individual awards, and national call-ups
+- Global leaderboard for players and coaches, with the same nickname across devices
 - Dark mode, background music, and local save (localStorage)
 
 ### Tech stack
@@ -150,7 +153,8 @@ The executable is **not** committed to the repository (see `.gitignore`): it is 
 - Next.js 16 (App Router) · React 19 · TypeScript
 - Tailwind CSS v4
 - Vitest · Testing Library
-- Static export (`output: "export"`) — no API routes or backend
+- Static export (`output: "export"`) — no API routes
+- Supabase for the leaderboard and profiles: schema in [`supabase/player-profiles.sql`](supabase/player-profiles.sql), email codes in `supabase/functions/`
 - Windows launcher: .NET 10 + WebView2 (details in [`launcher/README.md`](launcher/README.md))
 
 ### Local development

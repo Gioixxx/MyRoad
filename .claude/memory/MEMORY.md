@@ -1,7 +1,7 @@
 ---
 type: memory
 tags: [memory, index]
-updated: [2026-08-21]
+updated: [2027-01-01]
 ---
 
 # My Road - L'Ascesa — Next.js
@@ -78,8 +78,8 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
 
 ## File memoria (carica su richiesta)
 > `@file.md` = import Claude · `[[file]]` = wikilink Obsidian (graph). Tieni entrambi.
-- @decisions.md — [[decisions]] — scelte tecniche con motivazioni (dal 2026-08-11 in poi)
-- decisions-archive.md — [[decisions-archive]] — **eccezione: nessun `@`, non auto-caricato.** Decisioni 2026-08-04→2026-08-10, spostate qui il 2026-08-12 perché `decisions.md` aveva superato i 160KB (oltre la soglia di 100KB del tool Read). Leggere on-demand (Grep poi Read offset+limit) quando serve contesto storico.
+- @decisions.md — [[decisions]] — scelte tecniche con motivazioni (dal piano "Due classifiche" in poi)
+- decisions-archive.md — [[decisions-archive]] — **eccezione: nessun `@`, non auto-caricato.** Decisioni 2026-08-04→2026-08-18, spostate qui a più riprese perché `decisions.md` aveva superato i 160KB (oltre la soglia di 100KB del tool Read). Leggere on-demand (Grep poi Read offset+limit) quando serve contesto storico.
 - @domain.md — [[domain]] — glossario, entità, regole di business
 - @sprint.md — [[sprint]] — task correnti e obiettivi
 - @conventions.md — [[conventions]] — pattern specifici del progetto
@@ -89,8 +89,8 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
 
 ## Segnalibri critici
 - **Classifica con profili (2027-01-01): rilasciata con la v0.20.0.** Vedi
-  [[sprint]] e [[decisions]]. `supabase/player-profiles.sql` è stato eseguito e non va rieseguito: i due
-  punti qui sotto su nickname unico e classifica globale descrivono lo schema vecchio, ora rimosso.
+  [[sprint]] e [[decisions]]. `supabase/player-profiles.sql` è lo schema in produzione: è già
+  eseguito e **non va rieseguito**. Gli altri `.sql` descrivono lo schema vecchio, rimosso.
 - **Anche su `https://myroad.gioix.dev` dal 2027-01-01** (Raspberry Pi dell'utente), da aggiornare **a mano**
   a ogni release: passi nel README, limiti in [[decisions]].
 - **Restyling "Matchday" rilasciato come v0.19.0 (2027-01-01)**: copre
@@ -111,21 +111,12 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
   of Fame dedicati (`CoachArchive.tsx`, Fase D) e "Nuova carriera" riattivato dopo il ritiro
   (design "seed una tantum per mount" per il bonus di continuità Fase C, non ri-applicato ad ogni
   restart) — vedi [[decisions]]. `src/lib/coach-career/access.ts` eliminato, non più necessario.
-- **Nickname unico tra dispositivi attivo in produzione**: `supabase/nickname-uniqueness.sql` è
-  stato eseguito sul progetto Supabase live (un nickname già usato da un altro dispositivo riceve
-  409 `NICKNAME_TAKEN`, verificato via REST il 2026-08-19) — vedi [[decisions]].
-- **Classifica globale (2026-08-13/14) su un progetto Supabase CONDIVISO con un'altra
-  applicazione dell'utente** (`https://jltfsljuysbipihnjkpn.supabase.co`) — qualunque futura
-  modifica allo schema deve usare il prefisso `myroad_` e non toccare mai oggetti senza quel
-  prefisso. `supabase/schema.sql` è il riferimento canonico ma **non va rieseguito per intero**
-  su un DB che ce l'ha già in parte (fallirebbe su `create table`) — solo blocchi incrementali
-  mirati, come fatto 3 volte in questa sessione. `device_id` (identità anonima per-dispositivo)
-  **non deve mai essere esposto in lettura pubblica** — vive solo nella tabella base, mai nella
-  vista `myroad_leaderboard_public`. **Attenzione se si crea una nuova vista pubblica su Supabase**:
-  concedere solo `grant select` non basta, serve sempre anche `revoke insert, update, delete ...
-  from anon` esplicito — Supabase concede privilegi ampi di default su ogni nuovo oggetto, e una
-  vista senza `security_invoker` bypassa la RLS della tabella sottostante anche in scrittura, non
-  solo in lettura (vulnerabilità reale trovata e corretta in questa sessione, vedi [[decisions]]).
+- **Progetto Supabase CONDIVISO con GestionaleTabacchi** (`https://jltfsljuysbipihnjkpn.supabase.co`): solo
+  oggetti con prefisso `myroad_`, niente migrazioni nello storico dell'altra app. `reporting_config` è sua:
+  il gioco ci legge la casella email e non la modifica.
+- **Permessi su Supabase**: ogni nuovo oggetto nasce con privilegi ampi per `anon`, quindi serve sempre una
+  `revoke` esplicita. Una vista senza `security_invoker` salta la RLS anche in scrittura. `device_id` è la
+  credenziale del dispositivo e non va mai esposto in lettura.
 - **Rinominato "Carriera" → "My Road - L'Ascesa" (2026-08-07)**: repo GitHub `Gioixxx/Carriera` → `Gioixxx/MyRoad` (con redirect automatico di GitHub), launcher .NET `launcher/MyRoadLauncher/` (era `CarrieraLauncher`), eseguibile `dist/MyRoad.exe` (era `Carriera.exe`), `package.json` name `my-road`, titolo browser/wordmark in-game "My Road - L'Ascesa" — vedi [[decisions]] per l'elenco completo dei file toccati. **La cartella locale resta `C:\Dev\Carriera`** (non rinominata sul filesystem).
 - **Repo pubblica dal 2026-08-05** (era privata) — da qui in poi ogni nuovo asset/scelta (immagini, exe in `dist/`, licenze) va valutato assumendo visibilità pubblica, non più "solo io la vedo".
 - Il piano di implementazione dettagliato vive FUORI dal repo, in `C:\Users\Gioix\.claude\plans\piped-bouncing-cocke.md` — leggerlo prima di riprendere lo sviluppo, contiene le meccaniche osservate su 10+ carriere giocate sul sito originale.

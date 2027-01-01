@@ -1,7 +1,7 @@
 ---
 type: sprint
 tags: [memory, sprint]
-updated: [2026-08-19]
+updated: [2027-01-01]
 ---
 > Aggiornato da /sprint — sessione 2026-08-06: espansione mondo (12 nuovi paesi, 96 club reali su
 > CONCACAF/CAF/AFC) + nuova meccanica "Giant Killer" (sorpresa di coppa) + strumento diagnostico
@@ -947,7 +947,8 @@ Stato lavoro in corso. Aggiornato con /sprint. Backlog in [[backlog]], debito in
 - [x] **Classifica con profili e codice via email + release v0.20.0** (2027-01-01): vedi [[decisions]].
   Database, funzione email, GitHub Pages e Pi (`myroad:0.20.0-pi.1`) aggiornati; ricezione dell'email
   confermata dall'utente. Exe provato con la finestra vera: due avvii, stessa porta, dati conservati.
-  APK non provato su un dispositivo.
+- [ ] **Verifiche rimaste della v0.20.0**: APK su un telefono vero con il collegamento via email;
+  aggiornamento automatico dalla 0.19.0 su exe e APK; una carriera pubblicata dall'exe.
 
 ## Note tecniche emerse in fase 6
 - jsdom 30 + Node 22+ non espone `window.localStorage` di default (ExperimentalWarning nativa) — polyfill minimale in `vitest.setup.ts`, non è un problema di codice applicativo
