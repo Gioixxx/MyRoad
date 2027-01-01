@@ -27,4 +27,5 @@ Blender da riga di comando, senza interfaccia: ogni animazione è uno script Pyt
 | Il video finale | `render <scena.py> --out <cartella>` | `blender-render` |
 | Guardarlo su chiaro e scuro | `preview <cartella>` | (la lancia l'utente) |
 
+## Ispezione → `.claude/consoleclaude/stacks/blender-ispezione.md`
 ## Reference → `.claude/consoleclaude/stacks/blender-reference.md`

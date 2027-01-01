@@ -88,10 +88,10 @@ Cattura le classi di errore tipizzate dell'SDK, dalla più specifica alla più g
 
 | Modello | Quando |
 | --- | --- |
-| `claude-haiku-4-5` | Task semplici, alta frequenza, costo basso (contesto 200K) |
-| `claude-sonnet-5-5` | Default — bilanciato per la maggior parte dei task |
-| `claude-opus-5-5` | Task complessi e agentici, ragionamento profondo |
-| `claude-fable-5-1` | Massima capacità, solo dove serve davvero (costo più alto) |
+| `claude-haiku-5-5` | Task semplici, alta frequenza, costo basso (oltre 100k token di prompt costa di più) |
+| `claude-sonnet-5-6` | Default — bilanciato per la maggior parte dei task |
+| `claude-opus-5-6` | Task complessi e agentici, ragionamento profondo |
+| `claude-fable-5-2` | Massima capacità, solo dove serve davvero (costo più alto) |
 
 Usa gli ID esatti, **senza suffisso di data**. Per capacità e finestra di contesto interroga la Models API invece di ricordarle.
 
@@ -103,10 +103,11 @@ Gli ID dei modelli OpenAI e degli altri vendor invecchiano in pochi mesi: leggil
 
 | Area | Regola corrente |
 | --- | --- |
-| Thinking | `thinking: { type: "adaptive" }` o omesso. `budget_tokens` dà `400` su Fable 5.x, Opus 4.7+/5.x e Sonnet 5.x. Su Opus 5.5 e Fable il thinking non si spegne: abbassa `effort`; su Sonnet 5.5 `disabled` dà `400` (usa `between_tools`). Il testo del thinking è omesso di default: se lo mostri all'utente imposta `display: "summarized"` |
-| Effort | `output_config: { effort }`; default `high`, ma `medium` su Opus 5.5 — impostalo esplicitamente |
+| Thinking | `thinking: { type: "adaptive" }` o omesso. `budget_tokens` dà `400` su Fable 5.x, Opus 4.7+/5.x e Sonnet 5.x. Su Opus 5.5 e 5.6, Sonnet 5.6 e Fable il thinking non si spegne: abbassa `effort`; su Sonnet 5.5 `disabled` dà `400` (usa `between_tools`, che su Sonnet 5.6 dà `400`). Il testo del thinking è omesso di default: se lo mostri all'utente imposta `display: "summarized"` |
+| Effort | `output_config: { effort }`; default `medium` su Opus 5.5 e 5.6, Sonnet 5.6 e Haiku 5.5, `high` su Fable 5.2 e Sonnet 5.5 — impostalo esplicitamente |
+| Cronologia | Su Opus 5.6 e Sonnet 5.6 modificare system prompt, tool o turni già inviati insieme ai blocchi di thinking dà `400`: aggiungi in coda, non riscrivere |
 | Prefill | Rimosso sui modelli correnti (`400`): guida il formato con structured output o con il system prompt |
-| Tool choice | `any`/`tool` forzati danno `400` su Fable 5.1, Opus 5.5, Sonnet 5.5: usa `auto` + istruzione nel prompt, `strict: true` sul tool o structured output |
+| Tool choice | `any`/`tool` forzati danno `400` su Fable 5.1 e 5.2, Opus e Sonnet 5.5 e 5.6: usa `auto` + istruzione nel prompt, `strict: true` sul tool o structured output |
 | Structured output | `output_config.format` con JSON Schema (o l'helper dell'SDK: Python `client.messages.parse(..., output_format=Modello)` → `.parsed_output`); `strict: true` sui tool per argomenti sempre validi. `output_format` sulla create è deprecato |
 | Loop di tool | Preferisci il tool runner dell'SDK (beta) al loop a mano; il loop a mano serve solo se vuoi controllare tutto. Più `tool_result` vanno in **un solo** messaggio utente |
 | Rifiuti | Controlla sempre `stop_reason` prima di leggere `content`: `refusal` è un esito normale (HTTP 200). Sui modelli che lo richiedono abilita `fallbacks` lato server |

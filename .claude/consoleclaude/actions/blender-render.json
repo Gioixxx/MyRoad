@@ -21,6 +21,7 @@
     "--mode={modo}"
   ],
   "timeoutS": 1800,
+  "sfondo": true,
   "parametri": {
     "scena": {
       "tipo": "percorso",

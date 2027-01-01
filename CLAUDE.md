@@ -18,6 +18,5 @@
 @.claude/consoleclaude/stacks/style-system.md
 @.claude/consoleclaude/workflows/testing.md
 @.claude/consoleclaude/stacks/security.md
-@.claude/consoleclaude/stacks/blender.md
 @.claude/memory/MEMORY.md
 <!-- consoleclaude:end -->
