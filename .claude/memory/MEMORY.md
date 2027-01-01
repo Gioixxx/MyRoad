@@ -88,12 +88,12 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
 - @adr.md — [[adr]] — ADR formali
 
 ## Segnalibri critici
-- **Restyling "Matchday" completo nel codice (2026-10-30), v0.19.0 non ancora rilasciata**: copre
+- **Restyling "Matchday" completo e verificato nel browser (2027-01-01), v0.19.0 non ancora rilasciata**: copre
   tutte le schermate di calciatore e allenatore, overlay compresi. Maglia vettoriale in
   `components/features/career/Jersey.tsx` (kit da `lib/career/kits.ts`, `data/club-kits.ts`,
   `data/national-kits.ts`), colori club da `lib/career/club-colors.ts`, classi `md-*` in
-  `globals.css`, bottone condiviso `MdButton.tsx`. `package.json` è già a 0.19.0 ma mancano push
-  degli ultimi commit, tag e release (ultima pubblicata: v0.18.0).
+  `globals.css`, bottone condiviso `MdButton.tsx`. `package.json` è già a 0.19.0 ma mancano commit
+  delle correzioni del 2027-01-01, push, tag e release (ultima pubblicata: v0.18.0).
   Prototipi: https://claude.ai/artifact/HaqoDQJqY31ixvUBJmttdD. Vedi [[sprint]] e [[decisions]].
 - **Piano "Due classifiche" rilasciato come v0.16.0 (2026-08-19)**: campionato posizionale
   condiviso calciatore/allenatore + classifica globale a punteggio a due piste (Calciatori/

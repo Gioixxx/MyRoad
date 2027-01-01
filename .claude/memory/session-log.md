@@ -9,6 +9,12 @@ Snapshot automatici del lavoro in corso, salvati da `save_context.py` su PreComp
 (feature `enforcementHooks`) e ricaricati all'avvio da `session_start.py`. Gestito automaticamente:
 le entry sotto sono sovrascritte per `sessionId` (rolling, ultime ~10). Vedi [[sprint]] per i task attivi.
 
+<!-- session:5b57ecd2-e701-4b96-a74e-00a21b2c7c1c -->
+### Briefing sessione — 2027-01-01
+- **Branch:** main · **Quando:** 2027-01-01→2027-01-01
+- **Ultima richiesta:** si
+- **Comandi:** cd; node; NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3199; cat; NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3198; sed; for
+
 <!-- session:ba10cd1b-b7eb-4122-8c90-150d473c4609 -->
 ### Sessione — 2026-10-30
 - **Branch:** main · **Quando:** 2026-10-30→2026-10-30
@@ -66,10 +72,3 @@ le entry sotto sono sovrascritte per `sessionId` (rolling, ultime ~10). Vedi [[s
 - **Ultima richiesta:** sì, procedi con il commit
 - **File toccati:** coach-career/bridge.ts, coach-career/engine.ts, hooks/useCoachCareerGame.ts, coach/CoachHistoryTable.tsx, coach-career/coach-satisfaction.ts, coach/CoachMomentOverlay.tsx, coach/CoachCareerGame.tsx, app/page.tsx, career/CareerGame.tsx, career/CareerArchive.tsx, coach-career/simulation.ts, scripts/coach-simulate.ts, Carriera/vitest.coach-simulate.config.mts, Carriera/package.json, scripts/coach-debug.ts
 - **Comandi:** git; find; grep; wc; npx; npm; cat; rtk; node; cd
-
-<!-- session:4f941499-c03f-4b30-8032-fb65e8feeb97 -->
-### Correggere nickname duplicati e terminologia stagione — 2026-08-16
-- **Branch:** main · **Quando:** 2026-08-16→2026-08-16
-- **Ultima richiesta:** poi committa pushia e mergia sul main in modo da rilasciare appena hai fatto
-- **File toccati:** career/PlayerCard.tsx, career/CareerTable.tsx, career/CareerSummary.tsx, career/CareerGame.tsx, career/MomentOverlay.tsx, career/decisions.ts, career/satisfaction.ts, coach-career/decisions.ts, career/loop.test.ts, career/Leaderboard.tsx, supabase/nickname-uniqueness.sql, supabase/schema.sql, leaderboard/client.ts, leaderboard/types.ts, career/IdentityForm.tsx
-- **Comandi:** git; powershell; grep; npx; pwd;; npm; cat; ls; "$LOCALAPPDATA/Android/Sdk/build-tools"/*/aapt2.exe; export

@@ -980,3 +980,19 @@ Registro scelte tecniche con motivazioni.
 - **Impatto:** `src/lib/career/{kits,club-colors,summary}.ts`, `src/data/{club-kits,national-kits}.ts`,
   `src/types/kit.ts`, `MdButton.tsx`, `ResumeCareerCard.tsx`, componenti `career/` e `coach/`.
   Archivio e classifica si aprono anche dal menu; il riepilogo allenatore ha il bottone "Menu".
+
+### Correzioni dopo la verifica nel browser del restyling Matchday
+- **Data:** 2027-01-01
+- **Decisione:**
+  - Immagini TheSportsDB solo da `r2.thesportsdb.com`: su `www.` le stesse immagini danno 404. I test
+    di `clubs`, `competition-badges` e `competition-trophies` ora rifiutano `www`.
+  - `.matchday-shell`: al posto della fascia diagonale al 45% un alone che si spegne prima dei bordi.
+    L'intensità sta in `--club-glow` e `--field-vignette`, diversa per tema.
+  - Verde, rosso e grigio dei testi ritarati in `globals.css` e `design-tokens.ts` per stare sopra
+    4,5:1 anche nei chip colorati. Il testo su fondo rosso usa `--color-background`, non bianco.
+  - "Ricomincia" chiede conferma con un pannello dell'app, focus iniziale su "Continua a giocare".
+- **Perché:** con un secondario bianco (Vélez) la fascia rendeva illeggibili menu e timeline; un tocco
+  sbagliato su "Ricomincia", accanto a "Menu", cancellava la carriera.
+- **Alternative:** `window.confirm`, scartato: fuori dallo stile e blocca la pagina nel WebView2.
+- **Impatto:** `src/data/*`, `globals.css`, `design-tokens.ts`, `CareerGame.tsx`, `RestartDialog.tsx`,
+  `CareerTimeline.tsx`, `PlayerCard.tsx`, `IdentityForm.tsx`, archivi e overlay dei momenti.

@@ -926,8 +926,14 @@ Stato lavoro in corso. Aggiornato con /sprint. Backlog in [[backlog]], debito in
   tutta la modalità allenatore e gli overlay dei momenti. 681 test verdi e `tsc` pulito, rieseguiti
   il 2027-01-01. Nessuna verifica nel browser annotata per la fase 2 e per questi commit, vedi
   [[tech-debt]].
-- [ ] **Release v0.19.0**: versione già portata a 0.19.0 (`e5e6e4c`, non pushato). Restano verifica
-  nel browser, push (pubblica subito anche GitHub Pages), tag, exe e APK rigenerati, release GitHub.
+- [x] **Verifica nel browser del restyling Matchday e correzioni** (2027-01-01): 3 carriere da
+  calciatore e 2 da allenatore fino al ritiro, desktop e telefono simulato, temi chiaro e scuro, con
+  un finto server Supabase. Corretti alone dietro l'intestazione, 14 immagini a 404, timeline mobile,
+  "Continua" del calciatore, contrasto di verde e rosso, cognome ed età tagliati, "1 trofei", errori
+  del form identità; aggiunta la conferma a "Ricomincia" (`RestartDialog.tsx`). 686 test verdi, `tsc`
+  pulito. Vedi [[decisions]]; rifiniture rimaste in [[tech-debt]].
+- [ ] **Release v0.19.0**: versione già portata a 0.19.0 (`e5e6e4c`, non pushato). Verifica nel
+  browser fatta. Restano push (pubblica subito anche GitHub Pages), tag, exe e APK rigenerati, release GitHub.
 
 ## Note tecniche emerse in fase 6
 - jsdom 30 + Node 22+ non espone `window.localStorage` di default (ExperimentalWarning nativa) — polyfill minimale in `vitest.setup.ts`, non è un problema di codice applicativo

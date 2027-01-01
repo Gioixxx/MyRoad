@@ -390,50 +390,38 @@ Registro debito tecnico con priorità. Aggiornato da /session-end. Origine spess
 - **Risoluzione suggerita:** se richiesto, replicare lo stesso pattern di `last-identity.ts` per
   `CoachIdentity` (cognome/nazionalità, non il sistema tattico che ha senso vari ogni volta).
 
-### Dettaglio trofei/premi in classifica globale — non verificato con un playtest reale nel browser
-- **Priorità:** Media
-- **Area:** `src/components/features/career/Leaderboard.tsx`, `src/lib/career/trophy-breakdown.ts`
-- **Data:** 2026-08-21
-- **Descrizione:** la feature (release v0.18.0, riga di classifica espandibile con dettaglio
-  trofei/premi aggregato per competizione/tipo) è stata verificata con 650 test automatici,
-  `tsc`/eslint puliti, e una checklist approfondita di richieste REST dirette contro il progetto
-  Supabase live (vista con le nuove colonne, RPC a 14/16 parametri, CHECK di dimensione, RLS) —
-  ma nessuna carriera è stata giocata a mano nel browser per vedere il pannello espanso
-  renderizzato con dati veri (trofei/premi misti, ordine count-desc, fallback "Dettaglio non
-  disponibile" su una voce reale pre-migrazione).
-- **Perché rimandato:** sessione di implementazione + rilascio, non di playtest — stessa
-  convenzione già seguita altre volte nel progetto per sessioni di questo tipo.
-- **Impatto:** rischio medio — è UI nuova (riga espandibile, prima istanza di questo pattern
-  nella classifica) non ancora osservata a schermo; un bug di rendering (es. ordine sbagliato,
-  wrap del testo con nomi lunghi, label premio mancante per un tipo) sarebbe visibile solo
-  giocando.
-- **Risoluzione suggerita:** giocare/forzare una carriera fino al ritiro con più trofei di tipi
-  diversi (club+coppa+nazionale) e almeno un premio, verificare il pannello espanso in Classifica
-  per entrambe le piste.
 
-### Restyling Matchday: fase 2, allenatore e overlay senza verifica nel browser annotata
-- **Priorità:** Media
-- **Area:** `src/components/features/career/`, `src/components/features/coach/`
+### Rifiniture rimaste dalla verifica del restyling Matchday
+- **Priorità:** Bassa
+- **Area:** `lib/career/decisions.ts`, `lib/coach-career/decisions.ts`, UI mobile, archivi
 - **Data:** 2027-01-01
-- **Descrizione:** per i commit da `ba1441a` a `eed5fa9` (2026-10-30) la memoria non riporta alcuna
-  verifica nel browser; risulta verificata solo la schermata di gioco calciatore (`4672a41`).
-- **Perché rimandato:** la sessione si è chiusa senza aggiornare la memoria: la verifica potrebbe
-  essere stata fatta ma non scritta.
-- **Impatto:** medio, sono quasi tutte le schermate e i test automatici non vedono i difetti di layout.
-- **Risoluzione:** prima della v0.19.0 provare entrambe le modalità su desktop e mobile, in tema
-  chiaro e scuro, fino al ritiro, bloccando prima le richieste verso Supabase (vedi [[conventions]]).
+- **Descrizione:** articoli e preposizioni fissi davanti ai nomi dei club ("Resta al Estudiantes",
+  "Rinnova con il Auxerre", circa 40 testi); "OVR" bianco su bronzo (3,2:1), chip "Rumors" e data di
+  versione poco leggibili in chiaro; su telefono nomi dei club tagliati nella tabella del riepilogo e
+  tasto "Dettagli" alto solo 16px; un salvataggio creato prima del 2027-01-01 conserva il vecchio
+  indirizzo dello stemma finché non si cambia club.
+- **Non visti a schermo:** overlay di esonero, promozione, retrocessione e premio del calciatore nella
+  nuova grafica; ritmo e impostazioni su telefono; un telefono vero.
+- **Perché rimandato:** emersi durante la verifica, fuori dalle correzioni concordate.
+- **Impatto:** basso, solo estetica e testi.
+- **Risoluzione:** per i testi, un helper unico che scelga "al/all'/alla" e "il/l'/la" dal nome.
 
 ## Priorità
-- **Media:** restyling Matchday senza verifica nel browser annotata; pass di game-feel v0.11.0 non verificato nel browser; nessun modo per abbandonare
+- **Media:** pass di game-feel v0.11.0 non verificato nel browser; nessun modo per abbandonare
   una carriera allenatore in corso dall'UI; nessun blocco/feature-flag per la pubblicazione in
-  classifica durante test locale; dettaglio trofei/premi in classifica non verificato nel browser
+  classifica durante test locale
   (vedi sopra)
-- **Bassa:** pattern `min-h-0` non condizionato ricorrente; classifica globale non verificata
+- **Bassa:** rifiniture rimaste del restyling Matchday; pattern `min-h-0` non condizionato ricorrente; classifica globale non verificata
   dall'eseguibile desktop; "Nuova carriera" allenatore su carriera continuity-seedata non
   verificato dal vivo; duplicazione bottone continuità allenatore; nessuna persistenza ultima
   identità allenatore (vedi sopra)
 
 ## Archiviato
+- **Restyling Matchday senza verifica nel browser annotata** — risolto 2027-01-01: entrambe le modalità
+  giocate fino al ritiro, difetti corretti (vedi [[decisions]]); il poco rimasto è nella voce
+  "Rifiniture rimaste dalla verifica del restyling Matchday".
+- **Dettaglio trofei/premi in classifica non verificato nel browser** — risolto 2027-01-01: pannello
+  espanso visto con dati misti da un finto server Supabase, sulla pista Calciatori.
 - **Piano "Due classifiche" (campionato posizionale + classifica globale a punteggio)** —
   risolto/rilasciato 2026-08-19: verificato su tutti i livelli (613 test, harness statistico,
   REST diretti contro Supabase live, playtest reale nel browser per calciatore e allenatore),
