@@ -1,0 +1,4 @@
+# Elenco chiuso: nell'immagine entrano solo l'export del gioco e la configurazione di nginx.
+*
+!out
+!deploy/nginx.conf

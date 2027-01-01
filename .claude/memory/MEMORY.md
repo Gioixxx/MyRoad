@@ -88,6 +88,8 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
 - @adr.md — [[adr]] — ADR formali
 
 ## Segnalibri critici
+- **Anche su `https://myroad.gioix.dev` dal 2027-01-01** (Raspberry Pi dell'utente), da aggiornare **a mano**
+  a ogni release: passi nel README, limiti in [[decisions]].
 - **Restyling "Matchday" rilasciato come v0.19.0 (2027-01-01)**: copre
   tutte le schermate di calciatore e allenatore, overlay compresi. Maglia vettoriale in
   `components/features/career/Jersey.tsx` (kit da `lib/career/kits.ts`, `data/club-kits.ts`,

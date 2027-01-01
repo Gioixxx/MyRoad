@@ -941,6 +941,10 @@ Stato lavoro in corso. Aggiornato con /sprint. Backlog in [[backlog]], debito in
   `lib/shared/club-article.ts`, usati in tutti i testi di calciatore e allenatore. Online sul sito, **non
   ancora in exe e APK**: entrano con la release dopo la v0.19.0.
 
+- [x] **Gioco online anche su `myroad.gioix.dev`** (2027-01-01): Raspberry Pi dell'utente, tunnel
+  `pi-pubblico`, immagine `myroad:0.19.0-pi.1` (codice della v0.19.0 più gli articoli corretti). Carriera
+  provata sul sito vero. Aggiornamento a mano, passi nel README. Vedi [[decisions]].
+
 ## Note tecniche emerse in fase 6
 - jsdom 30 + Node 22+ non espone `window.localStorage` di default (ExperimentalWarning nativa) — polyfill minimale in `vitest.setup.ts`, non è un problema di codice applicativo
 - `ClubStint` ora ha un campo `ovr` (OVR del giocatore alla fine di quel ciclo) — necessario per la CareerTable, che deve mostrare l'OVR storico per riga, non quello attuale

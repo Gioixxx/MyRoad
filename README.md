@@ -84,6 +84,25 @@ Checklist per una release: bump di `package.json.version` → build con lo scrip
 
 Documentazione completa su packaging, WebView2 e aggiornamenti automatici: [`launcher/README.md`](launcher/README.md).
 
+### Sito sul Raspberry Pi
+
+[myroad.gioix.dev](https://myroad.gioix.dev) è lo stesso export statico, servito da nginx in un container dietro un tunnel Cloudflare. A differenza di GitHub Pages **non si aggiorna da solo**. Per pubblicare una versione nuova, con Docker Desktop acceso:
+
+1. cambiare il tag dell'immagine in `deploy/docker-compose.yml`;
+2. `npm test`, poi `powershell -File scripts/build-pi.ps1`: crea `dist/myroad-<tag>-arm64.tar`;
+3. copiare sul Pi, in `~/stacks/myroad`, il file `.tar` e il compose (come `docker-compose.yml.nuovo`);
+4. sul Pi, in quella cartella:
+
+```bash
+docker load -i myroad-<tag>-arm64.tar
+docker compose -f docker-compose.yml.nuovo config -q
+cp -p docker-compose.yml docker-compose.yml.bak-<tag di prima>
+mv docker-compose.yml.nuovo docker-compose.yml
+docker compose up -d   # mai `down`: il tunnel usa la rete di questo container
+```
+
+Se il gioco inizia a usare un nuovo host esterno (immagini, API), va aggiunto alla Content-Security-Policy in `deploy/nginx.conf`, altrimenti lì viene bloccato.
+
 ### Test e simulazione
 
 - `npm test` — suite Vitest (dominio + componenti)

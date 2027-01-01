@@ -996,3 +996,14 @@ Registro scelte tecniche con motivazioni.
 - **Alternative:** `window.confirm`, scartato: fuori dallo stile e blocca la pagina nel WebView2.
 - **Impatto:** `src/data/*`, `globals.css`, `design-tokens.ts`, `CareerGame.tsx`, `RestartDialog.tsx`,
   `CareerTimeline.tsx`, `PlayerCard.tsx`, `IdentityForm.tsx`, archivi e overlay dei momenti.
+
+### Secondo sito sul Raspberry Pi (`myroad.gioix.dev`), GitHub Pages resta
+- **Data:** 2027-01-01
+- **Decisione:** export statico root-relative in un'immagine nginx arm64 costruita sul PC
+  (`Dockerfile`, `deploy/`, `scripts/build-pi.ps1`), dietro il tunnel Cloudflare `pi-pubblico`, aperto a
+  tutti. Nessuna porta sull'host, rete interna senza uscita, file system in sola lettura.
+- **Limiti:** aggiornamento a mano. `localStorage` è per indirizzo: le carriere di GitHub Pages non si
+  vedono qui, e il `device_id` è diverso, quindi un nickname già usato là risulta occupato.
+- **Da ricordare:** la CSP in `deploy/nginx.conf` elenca gli host esterni; uno nuovo usato dal gioco va
+  aggiunto lì o sul Pi viene bloccato, mentre su Pages, exe e APK funziona.
+- **Alternative:** build Node dentro l'immagine, scartata: lenta in emulazione e senza vantaggi per file statici.

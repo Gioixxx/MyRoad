@@ -1,0 +1,51 @@
+# Il gioco per myroad.gioix.dev, dietro il tunnel Cloudflare `pi-pubblico`. Regole generali del Pi:
+# deploy/ISTRUZIONI-PI.md nel repository Dashboard Dominio.
+#
+# Nessun segreto, nessun volume (le carriere si salvano nel browser di chi gioca), nessuna porta
+# sull'host e nessuna uscita di rete. L'immagine non si scarica: si costruisce sul PC (vedi
+# scripts/build-pi.ps1) e si carica con `docker load`.
+#
+# Avvio:       docker compose up -d
+# Aggiornare:  di nuovo `up -d` con il tag nuovo, senza `down`.
+# Fermare:     la rete `myroad` la usa `cloudflared-pubblico`: prima la si toglie dal suo compose,
+#              altrimenti senza quella rete il tunnel non riparte e cadono anche le altre app.
+name: myroad
+
+services:
+  myroad:
+    image: myroad:0.19.0-pi.1
+    pull_policy: never
+    container_name: myroad
+    read_only: true
+    tmpfs:
+      # nginx ci scrive il pid e i file temporanei; 101 è l'utente dell'immagine.
+      - /tmp:uid=101,gid=101,mode=0700,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    # Sul Pi può essere ignorato: valgono comunque i limiti su CPU e processi.
+    mem_limit: 64m
+    pids_limit: 50
+    # Se la memoria del Pi finisce, cade prima delle app più importanti.
+    oom_score_adj: 1000
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Nessuna porta sull'host: lo raggiunge solo cloudflared-pubblico, dalla rete interna.
+    expose:
+      - "3000"
+    networks:
+      - myroad
+    restart: unless-stopped
+
+networks:
+  myroad:
+    name: myroad
+    # Senza uscita: dal container non si raggiungono né internet né la rete di casa.
+    internal: true
+    # E senza indirizzo del Pi sulla rete. Richiede Docker 28 o successivo.
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

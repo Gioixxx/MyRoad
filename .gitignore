@@ -57,6 +57,8 @@ next-env.d.ts
 # APK Android di release, firmata — si rigenera con scripts/build-android.ps1 e si distribuisce
 # solo via GitHub Release, stesso principio di dist/*.exe (vedi .claude/memory/decisions.md)
 /dist/*.apk
+# Immagine per il Raspberry Pi: si rigenera con scripts/build-pi.ps1
+/dist/*.tar
 
 # claude-libs / progetto
 ralph/run-state.json
