@@ -932,8 +932,11 @@ Stato lavoro in corso. Aggiornato con /sprint. Backlog in [[backlog]], debito in
   "Continua" del calciatore, contrasto di verde e rosso, cognome ed età tagliati, "1 trofei", errori
   del form identità; aggiunta la conferma a "Ricomincia" (`RestartDialog.tsx`). 686 test verdi, `tsc`
   pulito. Vedi [[decisions]]; rifiniture rimaste in [[tech-debt]].
-- [ ] **Release v0.19.0**: versione già portata a 0.19.0 (`e5e6e4c`, non pushato). Verifica nel
-  browser fatta. Restano push (pubblica subito anche GitHub Pages), tag, exe e APK rigenerati, release GitHub.
+- [x] **Release v0.19.0 pubblicata** (2027-01-01, tag su `57965a7`): restyling Matchday e correzioni.
+  `dist/MyRoad.exe` (FileVersion 0.19.0.0, avvio provato) e `dist/MyRoad.apk` (versionCode 1900, stessa
+  firma della v0.18.0) sulla [release](https://github.com/Gioixxx/MyRoad/releases/tag/v0.19.0), digest
+  uguali ai file locali. GitHub Pages verde, versione 0.19.0 verificata online. APK non provato su un
+  dispositivo.
 
 ## Note tecniche emerse in fase 6
 - jsdom 30 + Node 22+ non espone `window.localStorage` di default (ExperimentalWarning nativa) — polyfill minimale in `vitest.setup.ts`, non è un problema di codice applicativo

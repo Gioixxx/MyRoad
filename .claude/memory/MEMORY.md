@@ -8,7 +8,7 @@ updated: [2026-08-21]
 > Contesto persistente. Aggiornato da /remember. Vault Obsidian: vedi workflows/obsidian-vault.md.
 > Progetto rinominato da "Carriera" a "My Road - L'Ascesa" il 2026-08-07 — vedi [[decisions]] per il dettaglio del rename (repo GitHub, launcher/exe, UI). La cartella locale del repo resta fisicamente `C:\Dev\Carriera` (non rinominata, solo il nome logico del progetto/repo GitHub).
 
-**Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind v4 · Vitest · Capacitor (Android) · Supabase (classifica)  **Sprint:** piano "Due classifiche" completato e rilasciato come v0.16.0 (2026-08-19), seguito da v0.17.0 (2026-08-21, decisioni allenatore pesate su affinità relazioni + rival-clash + fix navigazione menu) e **v0.18.0** (2026-08-21, stessa giornata — dettaglio trofei/premi aggregato nella classifica globale, espandibile per riga)  **Aggiornamento:** 2027-01-01 (restyling "Matchday" completo nel codice, v0.19.0 da rilasciare; ultima release v0.18.0 — vedi [[decisions]] per il dettaglio completo, incluso un bug reale di overload Postgres trovato e corretto verificando la migrazione SQL dal vivo; piano "Due classifiche" completo fuori dal repo in `C:\Users\Gioix\.cursor\plans\due_classifiche_8e0866c3.plan.md`)
+**Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind v4 · Vitest · Capacitor (Android) · Supabase (classifica)  **Sprint:** piano "Due classifiche" completato e rilasciato come v0.16.0 (2026-08-19), seguito da v0.17.0 (2026-08-21, decisioni allenatore pesate su affinità relazioni + rival-clash + fix navigazione menu) e **v0.18.0** (2026-08-21, stessa giornata — dettaglio trofei/premi aggregato nella classifica globale, espandibile per riga)  **Aggiornamento:** 2027-01-01 (ultima release v0.19.0, restyling "Matchday" — vedi [[decisions]] per il dettaglio completo, incluso un bug reale di overload Postgres trovato e corretto verificando la migrazione SQL dal vivo; piano "Due classifiche" completo fuori dal repo in `C:\Users\Gioix\.cursor\plans\due_classifiche_8e0866c3.plan.md`)
 
 ## Contesto
 Clone testuale di "Copero — Simulador de carrera" (https://copero.com.ar/juegos/simulador-carrera):
@@ -88,12 +88,11 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
 - @adr.md — [[adr]] — ADR formali
 
 ## Segnalibri critici
-- **Restyling "Matchday" completo e verificato nel browser (2027-01-01), v0.19.0 non ancora rilasciata**: copre
+- **Restyling "Matchday" rilasciato come v0.19.0 (2027-01-01)**: copre
   tutte le schermate di calciatore e allenatore, overlay compresi. Maglia vettoriale in
   `components/features/career/Jersey.tsx` (kit da `lib/career/kits.ts`, `data/club-kits.ts`,
   `data/national-kits.ts`), colori club da `lib/career/club-colors.ts`, classi `md-*` in
-  `globals.css`, bottone condiviso `MdButton.tsx`. `package.json` è già a 0.19.0 ma mancano commit
-  delle correzioni del 2027-01-01, push, tag e release (ultima pubblicata: v0.18.0).
+  `globals.css`, bottone condiviso `MdButton.tsx`.
   Prototipi: https://claude.ai/artifact/HaqoDQJqY31ixvUBJmttdD. Vedi [[sprint]] e [[decisions]].
 - **Piano "Due classifiche" rilasciato come v0.16.0 (2026-08-19)**: campionato posizionale
   condiviso calciatore/allenatore + classifica globale a punteggio a due piste (Calciatori/
