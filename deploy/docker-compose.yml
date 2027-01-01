@@ -13,7 +13,7 @@ name: myroad
 
 services:
   myroad:
-    image: myroad:0.19.0-pi.2
+    image: myroad:0.20.0-pi.1
     pull_policy: never
     container_name: myroad
     read_only: true

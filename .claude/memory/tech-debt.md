@@ -409,9 +409,8 @@ Registro debito tecnico con priorità. Aggiornato da /session-end. Origine spess
 - **Area:** `supabase/player-profiles.sql`, `launcher/`
 - **Data:** 2027-01-01
 - **Descrizione:** i punteggi arrivano dal client, quindi si possono falsificare entro i limiti dei CHECK;
-  non c'è modo dal gioco di scollegare un dispositivo; l'exe con le porte fisse è provato solo con un
-  programma di prova, non con la finestra vera.
-- **Risoluzione:** provare due avvii dell'exe alla prossima release; il resto solo se serve.
+  non c'è modo dal gioco di scollegare un dispositivo.
+- **Risoluzione:** solo se serve.
 
 ## Priorità
 - **Media:** pass di game-feel v0.11.0 non verificato nel browser; nessun modo per abbandonare

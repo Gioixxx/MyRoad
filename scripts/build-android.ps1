@@ -19,7 +19,7 @@ $androidDir = Join-Path $repoRoot "android"
 $distDir = Join-Path $repoRoot "dist"
 
 if (-not (Test-Path (Join-Path $androidDir "keystore.properties"))) {
-    throw "android/keystore.properties non trovato — la build non sarebbe firmata con una chiave stabile. Vedi lo script per il dettaglio."
+    throw "android/keystore.properties non trovato: la build non sarebbe firmata con una chiave stabile. Vedi lo script per il dettaglio."
 }
 
 Write-Host "==> npm run build (export statico Next.js)" -ForegroundColor Cyan

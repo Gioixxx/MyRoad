@@ -47,5 +47,8 @@ Pattern e regole specifiche del progetto. Workaround che generano debito → [[t
   ogni campo nickname. Mai esporre `device_id`: è la credenziale del dispositivo.
 - **Funzione SQL `stable` chiamata nella stessa istruzione di una che scrive**: non vede le righe appena
   create. Servono due istruzioni in plpgsql.
+- **Provare l'exe vero senza toccare i dati dell'utente**: avviarlo con `WEBVIEW2_USER_DATA_FOLDER` su una
+  cartella temporanea e `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`, poi CDP.
+- **Script `.ps1`**: niente trattini lunghi nelle stringhe; senza BOM PowerShell 5.1 li legge come virgolette.
 - **SQL distruttivo su Supabase**: il connettore chiede una conferma che in sessione si annulla da sola;
   va eseguito nell'SQL Editor, dall'utente o nel suo Chrome con il suo consenso.

@@ -8,7 +8,7 @@ updated: [2026-08-21]
 > Contesto persistente. Aggiornato da /remember. Vault Obsidian: vedi workflows/obsidian-vault.md.
 > Progetto rinominato da "Carriera" a "My Road - L'Ascesa" il 2026-08-07 — vedi [[decisions]] per il dettaglio del rename (repo GitHub, launcher/exe, UI). La cartella locale del repo resta fisicamente `C:\Dev\Carriera` (non rinominata, solo il nome logico del progetto/repo GitHub).
 
-**Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind v4 · Vitest · Capacitor (Android) · Supabase (classifica)  **Sprint:** piano "Due classifiche" completato e rilasciato come v0.16.0 (2026-08-19), seguito da v0.17.0 (2026-08-21, decisioni allenatore pesate su affinità relazioni + rival-clash + fix navigazione menu) e **v0.18.0** (2026-08-21, stessa giornata — dettaglio trofei/premi aggregato nella classifica globale, espandibile per riga)  **Aggiornamento:** 2027-01-01 (ultima release v0.19.0, restyling "Matchday" — vedi [[decisions]] per il dettaglio completo, incluso un bug reale di overload Postgres trovato e corretto verificando la migrazione SQL dal vivo; piano "Due classifiche" completo fuori dal repo in `C:\Users\Gioix\.cursor\plans\due_classifiche_8e0866c3.plan.md`)
+**Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind v4 · Vitest · Capacitor (Android) · Supabase (classifica)  **Sprint:** piano "Due classifiche" completato e rilasciato come v0.16.0 (2026-08-19), seguito da v0.17.0 (2026-08-21, decisioni allenatore pesate su affinità relazioni + rival-clash + fix navigazione menu) e **v0.18.0** (2026-08-21, stessa giornata — dettaglio trofei/premi aggregato nella classifica globale, espandibile per riga)  **Aggiornamento:** 2027-01-01 (ultima release v0.20.0, classifica con profili — vedi [[decisions]] per il dettaglio completo, incluso un bug reale di overload Postgres trovato e corretto verificando la migrazione SQL dal vivo; piano "Due classifiche" completo fuori dal repo in `C:\Users\Gioix\.cursor\plans\due_classifiche_8e0866c3.plan.md`)
 
 ## Contesto
 Clone testuale di "Copero — Simulador de carrera" (https://copero.com.ar/juegos/simulador-carrera):
@@ -88,7 +88,7 @@ Vedi [[decisions]], [[sprint]] e [[tech-debt]].
 - @adr.md — [[adr]] — ADR formali
 
 ## Segnalibri critici
-- **Classifica con profili (2027-01-01): online su Pages e Pi; exe e APK ancora alla 0.19.0.** Vedi
+- **Classifica con profili (2027-01-01): rilasciata con la v0.20.0.** Vedi
   [[sprint]] e [[decisions]]. `supabase/player-profiles.sql` è stato eseguito e non va rieseguito: i due
   punti qui sotto su nickname unico e classifica globale descrivono lo schema vecchio, ora rimosso.
 - **Anche su `https://myroad.gioix.dev` dal 2027-01-01** (Raspberry Pi dell'utente), da aggiornare **a mano**
