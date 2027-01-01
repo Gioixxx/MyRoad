@@ -3,9 +3,9 @@ import { clubs, leagues } from "./clubs";
 import { COMPETITION_BADGES, CUP_BADGES_KNOWN_GAP, getCompetitionBadge } from "./competition-badges";
 
 describe("COMPETITION_BADGES", () => {
-  it("ogni URL è un hotlink https a thesportsdb.com", () => {
+  it("ogni URL è un hotlink https a r2.thesportsdb.com (su www le immagini danno 404)", () => {
     for (const url of Object.values(COMPETITION_BADGES)) {
-      expect(url).toMatch(/^https:\/\/(r2\.|www\.)?thesportsdb\.com\//);
+      expect(url).toMatch(/^https:\/\/r2\.thesportsdb\.com\//);
     }
   });
 

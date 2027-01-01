@@ -111,17 +111,17 @@ export function CareerTimeline({ player }: CareerTimelineProps) {
     <div className="animate-step-in shrink-0">
       <AgeTicker age={player.age} markersByAge={markersByAge} />
       <div className="md-panel px-4 py-3 sm:hidden">
-        <p className="md-label mb-3 text-xs text-(--color-text-muted)">
+        <p className="md-label text-xs text-(--color-text-muted)">
           Percorso di carriera · {STARTING_AGE}–{CAREER_MAX_AGE} anni
         </p>
-        <div className="relative mt-3 h-7">
+        <div className="relative mt-6 h-7">
           <div className="absolute inset-x-0 top-3 h-1 rounded-full bg-(--color-border)" />
           <div
             className="timeline-fill absolute top-3 left-0 h-1 rounded-full bg-(--color-accent)"
             style={{ width: `${progress}%` }}
           />
           <span
-            className="absolute top-0 -translate-x-1/2 -translate-y-full rounded-full bg-(--color-accent) px-1.5 py-0.5 font-display text-[10px] leading-none whitespace-nowrap text-(--color-on-gold) transition-[left] duration-[900ms] ease-out"
+            className="absolute top-0 -translate-x-1/2 -translate-y-full rounded-full bg-(--color-accent) px-1.5 py-0.5 font-display text-[10px] leading-none whitespace-nowrap text-(--color-background) transition-[left] duration-[900ms] ease-out"
             style={{ left: `${progress}%` }}
             aria-hidden="true"
           >

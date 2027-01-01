@@ -267,7 +267,7 @@ export function MomentOverlay({ moment, onContinue }: MomentOverlayProps) {
         <p
           className={cn(
             "md-slant md-label py-1 pr-7 pl-3 text-sm",
-            isNegativeMoment ? "bg-(--color-error) text-white" : "md-fill",
+            isNegativeMoment ? "bg-(--color-error) text-(--color-background)" : "md-fill",
           )}
         >
           {eyebrow}

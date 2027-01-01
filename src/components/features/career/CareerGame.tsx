@@ -30,6 +30,7 @@ import { buildCareerMoments, MomentOverlay, type CareerMoment } from "./MomentOv
 import { OfferPanel } from "./OfferPanel";
 import { PenaltyShootout } from "./PenaltyShootout";
 import { PlayerCard } from "./PlayerCard";
+import { RestartDialog } from "./RestartDialog";
 import { SettingsPanel } from "./SettingsPanel";
 import { SpeedSelect } from "./SpeedSelect";
 import { ClubCrest } from "./ClubCrest";
@@ -343,7 +344,7 @@ function OutcomeBanner({
         ) : null}
       </div>
 
-      <Button
+      <MdButton
         onClick={onContinue}
         disabled={!canContinue}
         className={cn(
@@ -352,7 +353,7 @@ function OutcomeBanner({
         )}
       >
         Continua
-      </Button>
+      </MdButton>
     </div>
   );
 }
@@ -398,6 +399,7 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
   const [moments, setMoments] = useState<CareerMoment[]>([]);
   const [momentIndex, setMomentIndex] = useState(0);
   const [decisionExiting, setDecisionExiting] = useState(false);
+  const [confirmingRestart, setConfirmingRestart] = useState(false);
   const seenOutcome = useRef<CycleOutcomeSummary | null>(null);
   const chooseTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cycleBusy = useRef(false);
@@ -496,6 +498,7 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
   const handleRestart = useCallback(() => {
     if (chooseTimeout.current) clearTimeout(chooseTimeout.current);
     cycleBusy.current = false;
+    setConfirmingRestart(false);
     restart();
     setSpeed(null);
     setStep("speed");
@@ -506,6 +509,8 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
     seenOutcome.current = null;
     setArchiveEntries(loadArchive());
   }, [restart]);
+
+  const handleCancelRestart = useCallback(() => setConfirmingRestart(false), []);
 
   const handleShowArchive = useCallback(() => {
     setArchiveEntries(loadArchive());
@@ -623,7 +628,7 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
           player={state.player}
           ovrDelta={state.lastOutcome?.ovrDelta ?? 0}
           onMenu={handleGoMenuFromPlay}
-          onRestart={handleRestart}
+          onRestart={() => setConfirmingRestart(true)}
         />
       ) : (
         <header className="flex shrink-0 flex-col gap-2">
@@ -837,6 +842,8 @@ export function CareerGame({ onCoachCareer, startAtMenu = false }: CareerGamePro
           moment={currentMoment}
           onContinue={handleMomentContinue}
         />
+      ) : confirmingRestart && showPlaying ? (
+        <RestartDialog onConfirm={handleRestart} onCancel={handleCancelRestart} />
       ) : null}
     </div>
   );

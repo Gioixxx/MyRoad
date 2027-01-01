@@ -43,6 +43,13 @@ const VALUE_FORMATTER = new Intl.NumberFormat("it-IT", {
   maximumFractionDigits: 1,
 });
 
+/** Il cognome (max 15 lettere) sta tra maglia e OVR: i più lunghi si rimpiccioliscono, non si tagliano. */
+function lastNameSizeClass(lastName: string, compact: boolean): string {
+  if (lastName.length > 12) return "text-lg";
+  if (lastName.length > 9) return "text-xl";
+  return compact ? "text-3xl lg:text-2xl xl:text-3xl" : "text-3xl";
+}
+
 export function PlayerCard({
   player,
   compact = false,
@@ -198,12 +205,12 @@ export function PlayerCard({
           <p
             className={cn(
               "md-heading truncate leading-none text-(--color-text)",
-              compact ? "text-3xl lg:text-2xl xl:text-3xl" : "text-3xl"
+              lastNameSizeClass(player.lastName, compact)
             )}
           >
             {player.lastName.toUpperCase()}
           </p>
-          <p className="flex items-center gap-1.5 truncate text-xs text-(--color-text-muted)">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-(--color-text-muted)">
             {player.club ? (
               <ClubCrest
                 crestUrl={player.club.crestUrl}
@@ -211,7 +218,8 @@ export function PlayerCard({
                 size={14}
               />
             ) : null}
-            {player.club ? player.club.name : "Svincolato"} · {player.age} anni
+            <span className="truncate">{player.club ? player.club.name : "Svincolato"}</span>
+            <span className="shrink-0">· {player.age} anni</span>
           </p>
           {prospectLine ? (
             <p className="truncate text-[11px] text-(--color-text-muted)">

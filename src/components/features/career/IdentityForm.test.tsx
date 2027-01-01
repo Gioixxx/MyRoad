@@ -15,6 +15,16 @@ describe("IdentityForm", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("dovrebbe togliere solo l'errore del campo che si corregge", () => {
+    render(<IdentityForm onSubmit={vi.fn()} nickname="" onNicknameChange={vi.fn()} deviceId="device-test" />);
+    fireEvent.click(screen.getByRole("button", { name: /conferma identità/i }));
+
+    fireEvent.change(screen.getByLabelText(/cognome/i), { target: { value: "Rossi" } });
+
+    expect(screen.queryByText(/inserisci un cognome/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/seleziona un ruolo/i)).toBeInTheDocument();
+  });
+
   it("dovrebbe segnalare un numero di maglia fuori dal range 1-99", () => {
     const onSubmit = vi.fn();
     render(<IdentityForm onSubmit={onSubmit} nickname="" onNicknameChange={vi.fn()} deviceId="device-test" />);

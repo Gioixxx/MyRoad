@@ -76,6 +76,10 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
 
   const country = countries.find((c) => c.name === nationality);
 
+  function clearError(field: keyof FormErrors) {
+    setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
+  }
+
   function handleNicknameBlur() {
     if (!isLeaderboardConfigured() || !isValidNickname(nickname)) return;
     setNicknameAvailability("checking");
@@ -131,7 +135,10 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
             <input
               id="last-name"
               value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
+              onChange={(e) => {
+                setLastName(e.target.value);
+                clearError("lastName");
+              }}
               maxLength={15}
               placeholder="Es. Rossi"
               className="md-input w-full px-3.5 text-base"
@@ -144,7 +151,10 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
               min={1}
               max={99}
               value={number ?? ""}
-              onChange={(e) => setNumber(e.target.value ? Number(e.target.value) : null)}
+              onChange={(e) => {
+                setNumber(e.target.value ? Number(e.target.value) : null);
+                clearError("number");
+              }}
               className="md-input w-full px-3.5 text-base"
             />
           </FormField>
@@ -181,7 +191,10 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
           <NationalitySelect
             id="nationality"
             value={nationality}
-            onChange={setNationality}
+            onChange={(value) => {
+              setNationality(value);
+              clearError("nationality");
+            }}
             className="md-input px-3.5 text-base"
           />
           <p className="text-[13px] text-(--color-text-muted)">
@@ -197,6 +210,7 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
               onChange={(e) => {
                 onNicknameChange(e.target.value);
                 setNicknameAvailability("idle");
+                clearError("nickname");
               }}
               onBlur={handleNicknameBlur}
               maxLength={20}
@@ -232,7 +246,10 @@ export function IdentityForm({ onSubmit, nickname, onNicknameChange, deviceId }:
         </div>
         <PositionPicker
           value={position}
-          onChange={setPosition}
+          onChange={(value) => {
+            setPosition(value);
+            clearError("position");
+          }}
           className="min-h-[22rem] lg:min-h-[26rem] lg:flex-1"
         />
         {errors.position ? (

@@ -71,9 +71,9 @@ describe("clubs", () => {
     }
   });
 
-  it("ogni club dovrebbe avere un crestUrl valido (hotlink https a thesportsdb.com)", () => {
+  it("ogni club dovrebbe avere un crestUrl valido (hotlink https a r2.thesportsdb.com: su www le immagini danno 404)", () => {
     for (const c of clubs) {
-      expect(c.crestUrl).toMatch(/^https:\/\/(r2|www)\.thesportsdb\.com\//);
+      expect(c.crestUrl).toMatch(/^https:\/\/r2\.thesportsdb\.com\//);
     }
   });
 

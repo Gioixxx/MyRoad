@@ -45,7 +45,7 @@ export function CareerArchive({ entries, onBack, onContinueAsCoach }: CareerArch
             <HofCell
               label="Più trofei"
               entry={hof.mostTrophies}
-              detail={hof.mostTrophies ? `${hof.mostTrophies.trophyCount} trofei` : null}
+              detail={hof.mostTrophies ? `${hof.mostTrophies.trophyCount} ${hof.mostTrophies.trophyCount === 1 ? "trofeo" : "trofei"}` : null}
             />
             <HofCell
               label="Più ricco"

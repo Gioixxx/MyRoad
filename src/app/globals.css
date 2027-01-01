@@ -9,20 +9,23 @@
   --color-surface-raised: #f0ead8;
   --color-border: #c5cdb8;
   --color-text: #1b2320;
-  --color-text-muted: #4a564f;
+  --color-text-muted: #424d47;
   --color-primary: #a8842e;
   --color-primary-hover: #c9a24b;
   /* Oro scuro: l'oro #c9a24b su salvia/pergamena scende sotto 2.5:1 come testo. */
   --color-accent: #7a5c17;
   --color-pitch: #14352b;
-  --color-success: #3f8f5f;
+  --color-success: #22633d;
   --color-warning: #c9a24b;
-  --color-error: #b23a3a;
+  --color-error: #a02f2f;
   --color-ovr-bronze: #9c6b3e;
   --color-ovr-silver: #5b6a75;
   --color-ovr-gold: #c9a24b;
   --color-focus-glow: #3de0e8;
   --color-on-gold: #1b2320;
+  /* Intensità di vignetta e alone del club: bassa nel chiaro, dove scuriscono lo sfondo dei testi. */
+  --field-vignette: 10%;
+  --club-glow: 10%;
   --gold-gradient: linear-gradient(145deg, #f0d78a 0%, #d4b268 42%, #a8842e 100%);
   --gold-gradient-hover: linear-gradient(145deg, #f5e0a0 0%, #d4b268 40%, #b8923a 100%);
   /* Testo metallico: nel tema chiaro serve un oro bruno, il gradiente dei bottoni sparisce. */
@@ -40,14 +43,16 @@
   --color-primary-hover: #c9a24b;
   --color-accent: #d4b268;
   --color-pitch: #14352b;
-  --color-success: #3f8f5f;
+  --color-success: #62c48a;
   --color-warning: #d4b268;
-  --color-error: #d9645f;
+  --color-error: #f08a84;
   --color-ovr-bronze: #b48653;
   --color-ovr-silver: #8b95a0;
   --color-ovr-gold: #d4b268;
   --color-focus-glow: #3de0e8;
   --color-on-gold: #1b2320;
+  --field-vignette: 28%;
+  --club-glow: 14%;
   --gold-gradient: linear-gradient(145deg, #f0d78a 0%, #d4b268 42%, #a8842e 100%);
   --gold-gradient-hover: linear-gradient(145deg, #f5e0a0 0%, #d4b268 40%, #b8923a 100%);
   --gold-text-gradient: var(--gold-gradient);
@@ -91,7 +96,7 @@ body {
 .field-atmosphere {
   background-color: var(--color-background);
   background-image:
-    radial-gradient(ellipse 75% 45% at 50% -8%, color-mix(in srgb, var(--color-pitch) 28%, transparent), transparent),
+    radial-gradient(ellipse 75% 45% at 50% -8%, color-mix(in srgb, var(--color-pitch) var(--field-vignette), transparent), transparent),
     radial-gradient(ellipse 60% 40% at 90% 80%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cg fill='none' stroke='%23e8e4d4' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M40 220 L90 160 L140 190 L200 90'/%3E%3Cpath d='M200 90 L185 105 M200 90 L215 105'/%3E%3Ccircle cx='90' cy='160' r='4'/%3E%3Ccircle cx='140' cy='190' r='4'/%3E%3Cpath d='M30 40 H120 V100 H30 Z'/%3E%3Cpath d='M160 180 H250 V250 H160 Z'/%3E%3Cpath d='M75 40 V100 M30 70 H120'/%3E%3C/g%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
@@ -275,10 +280,11 @@ body {
   --club-primary: #d4b268;
   --club-secondary: #14352b;
   --club-on-primary: #1b2320;
-  background-image: linear-gradient(
-    115deg,
-    color-mix(in srgb, var(--club-secondary) 45%, transparent) 0 22rem,
-    transparent 22rem
+  /* Alone che si spegne prima dei bordi: il guscio è più stretto della pagina e ha testi sopra. */
+  background-image: radial-gradient(
+    ellipse 50% 100% at 50% 0,
+    color-mix(in srgb, var(--club-secondary) var(--club-glow), transparent),
+    transparent
   );
   background-repeat: no-repeat;
   background-size: 100% 18rem;
