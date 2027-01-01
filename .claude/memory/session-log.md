@@ -12,8 +12,9 @@ le entry sotto sono sovrascritte per `sessionId` (rolling, ultime ~10). Vedi [[s
 <!-- session:5b57ecd2-e701-4b96-a74e-00a21b2c7c1c -->
 ### Briefing sessione — 2027-01-01
 - **Branch:** main · **Quando:** 2027-01-01→2027-01-01
-- **Ultima richiesta:** si
-- **Comandi:** cd; node; NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3199; cat; NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3198; sed; for
+- **Ultima richiesta:** sistema gli articoli davanti ai nomi dei club
+- **File toccati:** scratchpad/note.md
+- **Comandi:** cd; node; NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3199; cat; NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3198; sed; for; sleep; curl
 
 <!-- session:ba10cd1b-b7eb-4122-8c90-150d473c4609 -->
 ### Sessione — 2026-10-30

@@ -10,6 +10,7 @@ import type {
 import { clamp, type Rng } from "@/lib/career/progression";
 import { clubs } from "@/data/clubs";
 import { TACTICAL_SYSTEM_LABELS, type TacticalSystem } from "@/lib/career/tactics";
+import { withArticle } from "@/lib/shared/club-article";
 import { expectedLeagueFinishRank, LEAGUE_FINISH_ORDER } from "./season-outcome";
 import { rollCoachCycleObjective } from "./coach-satisfaction";
 import { coachRelationAffinity, getCoachRelation } from "./coach-relations";
@@ -97,7 +98,7 @@ export function generateJobOffers(coach: Coach, rng: Rng = Math.random): CoachDe
     title: "Offerte di lavoro",
     description: "Sei svincolato. Quale panchina accetti?",
     options: offers.map((c) =>
-      withHint(signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Firmi per il ${c.name}.`), offerHint(c, coach.reputation)),
+      withHint(signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Firmi per ${withArticle(c.name, "il")}.`), offerHint(c, coach.reputation)),
     ),
   };
 }
@@ -121,13 +122,13 @@ export function generateCoachEndOfCycle(coach: Coach, rng: Rng = Math.random): C
     options: [
       {
         id: "renew",
-        label: `Rinnova con il ${club.name}`,
+        label: `Rinnova con ${withArticle(club.name, "il")}`,
         hint: "Resti alla guida del club, nessun nuovo mandato societario",
         outcomes: [outcome(100, "La società ti conferma alla guida del club.", { popularityDelta: 1, relationsDelta: { board: 1 } })],
       },
       ...offers.map((c) =>
         withHint(
-          signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Lasci il ${club.name} e firmi per il ${c.name}.`),
+          signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Lasci ${withArticle(club.name, "il")} e firmi per ${withArticle(c.name, "il")}.`),
           offerHint(c, coach.reputation),
         ),
       ),

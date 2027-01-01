@@ -937,6 +937,9 @@ Stato lavoro in corso. Aggiornato con /sprint. Backlog in [[backlog]], debito in
   firma della v0.18.0) sulla [release](https://github.com/Gioixxx/MyRoad/releases/tag/v0.19.0), digest
   uguali ai file locali. GitHub Pages verde, versione 0.19.0 verificata online. APK non provato su un
   dispositivo.
+- [x] **Articoli davanti a club e campionati** (2027-01-01): `withArticle`/`withLeagueArticle` in
+  `lib/shared/club-article.ts`, usati in tutti i testi di calciatore e allenatore. Online sul sito, **non
+  ancora in exe e APK**: entrano con la release dopo la v0.19.0.
 
 ## Note tecniche emerse in fase 6
 - jsdom 30 + Node 22+ non espone `window.localStorage` di default (ExperimentalWarning nativa) — polyfill minimale in `vitest.setup.ts`, non è un problema di codice applicativo

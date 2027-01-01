@@ -393,18 +393,16 @@ Registro debito tecnico con priorità. Aggiornato da /session-end. Origine spess
 
 ### Rifiniture rimaste dalla verifica del restyling Matchday
 - **Priorità:** Bassa
-- **Area:** `lib/career/decisions.ts`, `lib/coach-career/decisions.ts`, UI mobile, archivi
+- **Area:** UI, soprattutto mobile
 - **Data:** 2027-01-01
-- **Descrizione:** articoli e preposizioni fissi davanti ai nomi dei club ("Resta al Estudiantes",
-  "Rinnova con il Auxerre", circa 40 testi); "OVR" bianco su bronzo (3,2:1), chip "Rumors" e data di
+- **Descrizione:** "OVR" bianco su bronzo (3,2:1), chip "Rumors" e data di
   versione poco leggibili in chiaro; su telefono nomi dei club tagliati nella tabella del riepilogo e
   tasto "Dettagli" alto solo 16px; un salvataggio creato prima del 2027-01-01 conserva il vecchio
   indirizzo dello stemma finché non si cambia club.
 - **Non visti a schermo:** overlay di esonero, promozione, retrocessione e premio del calciatore nella
   nuova grafica; ritmo e impostazioni su telefono; un telefono vero.
 - **Perché rimandato:** emersi durante la verifica, fuori dalle correzioni concordate.
-- **Impatto:** basso, solo estetica e testi.
-- **Risoluzione:** per i testi, un helper unico che scelga "al/all'/alla" e "il/l'/la" dal nome.
+- **Impatto:** basso, solo estetica.
 
 ## Priorità
 - **Media:** pass di game-feel v0.11.0 non verificato nel browser; nessun modo per abbandonare

@@ -39,3 +39,7 @@ Pattern e regole specifiche del progetto. Workaround che generano debito → [[t
   locale. Più sicuro dell'override di `window.fetch`, che si perde a ogni ricarica. Con RTK
   `npx next dev -p` fallisce: usare `node node_modules/next/dist/bin/next dev -p 3100`.
 - **Immagini TheSportsDB**: solo `r2.thesportsdb.com`, anche se l'API restituisse `www.`.
+- **Articoli davanti ai nomi di club e campionati**: mai `al ${club.name}`, sempre `withArticle(club.name, "al")`
+  (`lib/shared/club-article.ts`, forme `il`/`Il`/`al`/`dal`/`del`/`sul`); per i
+  campionati `withLeagueArticle`. Un nuovo club femminile che inizia per
+  consonante va aggiunto a `FEMININE_CLUB_NAMES`.

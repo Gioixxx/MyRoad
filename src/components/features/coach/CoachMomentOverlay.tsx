@@ -6,6 +6,7 @@ import type { Trophy } from "@/types/career";
 import type { CoachAward } from "@/types/coach";
 import { COACH_AWARD_LABELS } from "@/lib/coach-career/coach-satisfaction";
 import { usePrefersReducedMotion } from "@/hooks/useMotion";
+import { withArticle } from "@/lib/shared/club-article";
 import { cn } from "@/lib/utils";
 import { ClubCrest } from "@/components/features/career/ClubCrest";
 import { CompetitionBadge } from "@/components/features/career/CompetitionBadge";
@@ -206,7 +207,7 @@ export function CoachMomentOverlay({ moment, onContinue }: CoachMomentOverlayPro
   } else if (moment.kind === "sacked") {
     eyebrow = "Panchina";
     title = "Esonerato";
-    detail = `Il ${moment.clubName} ti solleva dall'incarico. Torni libero sul mercato.`;
+    detail = `${withArticle(moment.clubName, "Il")} ti solleva dall'incarico. Torni libero sul mercato.`;
     visual = (
       <span className="md-segment flex h-20 w-28 items-center justify-center bg-(--color-error)/20 text-(--color-error)">
         <DoorOpen size={40} aria-hidden="true" />

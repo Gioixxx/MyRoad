@@ -7,6 +7,7 @@ import { AWARD_LABELS } from "@/lib/career/award-labels";
 import { PLAY_STYLE_LABELS } from "@/lib/career/playstyles";
 import { getMilestoneCopy } from "@/lib/career/milestone-labels";
 import { usePrefersReducedMotion } from "@/hooks/useMotion";
+import { withLeagueArticle } from "@/lib/shared/club-article";
 import { cn } from "@/lib/utils";
 import { AwardBadge } from "./AwardBadge";
 import { ClubCrest } from "./ClubCrest";
@@ -179,7 +180,7 @@ export function MomentOverlay({ moment, onContinue }: MomentOverlayProps) {
   } else if (moment.kind === "relegation") {
     eyebrow = "Campionato";
     title = "Retrocessione";
-    detail = `${moment.clubName} retrocede dalla ${moment.fromLeague} alla ${moment.toLeague}.`;
+    detail = `${moment.clubName} retrocede ${withLeagueArticle(moment.fromLeague, "dal")} ${withLeagueArticle(moment.toLeague, "al")}.`;
     visual = (
       <span className="flex items-center justify-center gap-3">
         <ClubCrest crestUrl={moment.crestUrl} clubName={moment.clubName} size={72} />

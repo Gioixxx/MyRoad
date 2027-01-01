@@ -13,6 +13,7 @@ import type {
 import { clubs, clubsByCountry } from "@/data/clubs";
 import { countries } from "@/data/countries";
 import { countryLabel } from "@/data/country-labels";
+import { withArticle, withLeagueArticle } from "@/lib/shared/club-article";
 import { clamp, type Rng } from "./progression";
 import { isNationalTeamBanned, shadowMultiplier } from "./shadow";
 import { ATTRIBUTE_LABELS, attributeKeysForPosition, peaksFromAttributes } from "./attributes";
@@ -253,7 +254,7 @@ export function generateAcademyOffer(
     description:
       "Quattro club vogliono aggiungerti al loro progetto giovanile. Scegli dove inizia la tua carriera.",
     options: offers.map((c) =>
-      signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Inizi la carriera al ${c.name}.`),
+      signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Inizi la carriera ${withArticle(c.name, "al")}.`),
     ),
   };
 }
@@ -502,14 +503,14 @@ export function generateTransferWindow(player: Player, rng: Rng = Math.random): 
     options: [
       ...offers.map((c) =>
         withHint(
-          signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Ti trasferisci al ${c.name}.`, {
+          signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Ti trasferisci ${withArticle(c.name, "al")}.`, {
             traitsDelta: { ambition: 4, loyalty: -2 },
           }),
           leaveBriefHint(player, offerReasonHint(player, c)),
         ),
       ),
       withHint(
-        signOption("stay", `Resta al ${currentClub.name}`, currentClub, `Resti al ${currentClub.name}.`, {
+        signOption("stay", `Resta ${withArticle(currentClub.name, "al")}`, currentClub, `Resti ${withArticle(currentClub.name, "al")}.`, {
           traitsDelta: { loyalty: 4 },
         }),
         stayBriefHint(player, "Continuità"),
@@ -539,16 +540,16 @@ export function generateLoanOffer(player: Player, rng: Rng = Math.random): Decis
     options: [
       ...offers.map((c) =>
         withHint(
-          signOption(`loan-${c.id}`, `Vai in prestito al ${c.name}`, c, `Vai in prestito al ${c.name}.`),
+          signOption(`loan-${c.id}`, `Vai in prestito ${withArticle(c.name, "al")}`, c, `Vai in prestito ${withArticle(c.name, "al")}.`),
           offerReasonHint(player, c),
         ),
       ),
       withHint(
         signOption(
           "stay",
-          `Resta e lotta per il posto al ${player.club.name}`,
+          `Resta e lotta per il posto ${withArticle(player.club.name, "al")}`,
           player.club,
-          `Resti al ${player.club.name} e lotti per il posto.`,
+          `Resti ${withArticle(player.club.name, "al")} e lotti per il posto.`,
         ),
         "Continuità",
       ),
@@ -564,7 +565,7 @@ export function generateLoanReturn(
   const offers = pickCuratedOffers(player, eligibleClubs(player.ovr, player.club?.id ?? parentClub.id), 3, rng);
   const options: DecisionOption[] = offers.map((c) =>
     withHint(
-      signOption(`loan-${c.id}`, `Vai in prestito al ${c.name}`, c, `Vai in prestito al ${c.name}.`),
+      signOption(`loan-${c.id}`, `Vai in prestito ${withArticle(c.name, "al")}`, c, `Vai in prestito ${withArticle(c.name, "al")}.`),
       offerReasonHint(player, c),
     ),
   );
@@ -572,9 +573,9 @@ export function generateLoanReturn(
     options.push(
       signOption(
         "sign-permanent",
-        `Firma a titolo definitivo per il ${player.club.name}`,
+        `Firma a titolo definitivo per ${withArticle(player.club.name, "il")}`,
         player.club,
-        `Firmi a titolo definitivo per il ${player.club.name}.`,
+        `Firmi a titolo definitivo per ${withArticle(player.club.name, "il")}.`,
       ),
     );
   }
@@ -582,7 +583,7 @@ export function generateLoanReturn(
     id: `loan-return-${player.age}`,
     category: "loan-return",
     title: "Ritorno dal prestito",
-    description: `Sei tornato al ${parentClub.name}, ma non rientri più nei piani. Puoi ripartire in prestito o firmare a titolo definitivo per il club dove hai giocato.`,
+    description: `Sei tornato ${withArticle(parentClub.name, "al")}, ma non rientri più nei piani. Puoi ripartire in prestito o firmare a titolo definitivo per il club dove hai giocato.`,
     options,
   };
 }
@@ -600,7 +601,7 @@ export function generateClubCrisis(player: Player, rng: Rng = Math.random): Deci
     options: [
       {
         id: "stay-and-fight",
-        label: `Resta e lotta al ${player.club.name}`,
+        label: `Resta e lotta ${withArticle(player.club.name, "al")}`,
         club: player.club,
         hint: stayBriefHint(player, "Lealtà · calo OVR"),
         outcomes: [
@@ -611,7 +612,7 @@ export function generateClubCrisis(player: Player, rng: Rng = Math.random): Deci
         ],
       },
       withHint(
-        signOption("leave", `Vai al ${alternative.name}`, alternative, `Ti trasferisci al ${alternative.name}.`, {
+        signOption("leave", `Vai ${withArticle(alternative.name, "al")}`, alternative, `Ti trasferisci ${withArticle(alternative.name, "al")}.`, {
           traitsDelta: { ambition: 3, loyalty: -3 },
           shadowDelta: 19,
           shadowFlags: { fanBetrayed: true },
@@ -645,7 +646,7 @@ export function generateCompetitionForSpot(player: Player, rng: Rng = Math.rando
         ],
       },
       withHint(
-        signOption("leave", `Firma per ${alternative.name}`, alternative, `Lasci subito per il ${alternative.name}.`),
+        signOption("leave", `Firma per ${alternative.name}`, alternative, `Lasci subito per ${withArticle(alternative.name, "il")}.`),
         leaveBriefHint(player, "Trasferimento immediato"),
       ),
     ],
@@ -679,7 +680,7 @@ export function generateControversialStatement(player: Player, rng: Rng = Math.r
           }),
         ],
       },
-      signOption("leave", `Firma per ${alternative.name}`, alternative, `Lasci per il ${alternative.name}.`, {
+      signOption("leave", `Firma per ${alternative.name}`, alternative, `Lasci per ${withArticle(alternative.name, "il")}.`, {
         traitsDelta: { showmanship: 5, ambition: 2, loyalty: -2 },
         shadowDelta: 6,
         relationsDelta: { coach: -1 },
@@ -716,7 +717,7 @@ export function generateControversialPost(player: Player, rng: Rng = Math.random
           }),
         ],
       },
-      signOption("leave", `Firma per ${alternative.name}`, alternative, `Lasci per il ${alternative.name}.`, {
+      signOption("leave", `Firma per ${alternative.name}`, alternative, `Lasci per ${withArticle(alternative.name, "il")}.`, {
         traitsDelta: { showmanship: 5, ambition: 2, loyalty: -2 },
         shadowDelta: 6,
         relationsDelta: { coach: -1 },
@@ -741,14 +742,14 @@ export function generateClubPriority(player: Player): Decision {
     id: `club-priority-${player.age}`,
     category: "club-crisis",
     title: "Priorità della squadra",
-    description: `Il mister ti chiede su cosa concentrare gli sforzi: il ${club.competitions.league} o ${cupName}.`,
+    description: `Il mister ti chiede su cosa concentrare gli sforzi: ${withLeagueArticle(club.competitions.league, "il")} o ${cupName}.`,
     options: [
       {
         id: "prioritize-league",
-        label: `Punta sul ${club.competitions.league}`,
+        label: `Punta ${withLeagueArticle(club.competitions.league, "sul")}`,
         club,
         hint: "Più possibilità in campionato · meno in coppa",
-        outcomes: [outcome(100, `Ti concentri sul ${club.competitions.league}.`, 1)],
+        outcomes: [outcome(100, `Ti concentri ${withLeagueArticle(club.competitions.league, "sul")}.`, 1)],
       },
       {
         id: "prioritize-cup",
@@ -771,7 +772,7 @@ export function generateEndOfCycle(player: Player, rng: Rng = Math.random): Deci
     options: [
       ...offers.map((c) =>
         withHint(
-          signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Firmi per il ${c.name}.`),
+          signOption(`sign-${c.id}`, `Firma per ${c.name}`, c, `Firmi per ${withArticle(c.name, "il")}.`),
           offerReasonHint(player, c),
         ),
       ),
@@ -822,7 +823,7 @@ export function generateTaxTrouble(player: Player, rng: Rng = Math.random): Deci
     options: [
       {
         id: "stay",
-        label: `Resta al ${player.club.name}`,
+        label: `Resta ${withArticle(player.club.name, "al")}`,
         club: player.club,
         outcomes: [
           outcome(100, "La distrazione ti pesa addosso.", -3, {
@@ -831,7 +832,7 @@ export function generateTaxTrouble(player: Player, rng: Rng = Math.random): Deci
           }),
         ],
       },
-      signOption("leave", `Vai al ${alternative.name}`, alternative, `Lasci per il ${alternative.name}.`, {
+      signOption("leave", `Vai ${withArticle(alternative.name, "al")}`, alternative, `Lasci per ${withArticle(alternative.name, "il")}.`, {
         shadowFlags: { taxTroubleOccurred: true },
       }),
     ],
@@ -857,11 +858,11 @@ export function generateReturnHome(player: Player, rng: Rng = Math.random): Deci
     options: [
       {
         id: "stay",
-        label: `Resta al ${player.club.name}`,
+        label: `Resta ${withArticle(player.club.name, "al")}`,
         club: player.club,
         outcomes: [outcome(100, "Il rapporto con la famiglia si incrina.", -5)],
       },
-      signOption("return", `Torna al ${homeClub.name}`, homeClub, `Torni al ${homeClub.name}.`),
+      signOption("return", `Torna ${withArticle(homeClub.name, "al")}`, homeClub, `Torni ${withArticle(homeClub.name, "al")}.`),
     ],
   };
 }
@@ -894,9 +895,9 @@ export function generateUnexpectedProspect(player: Player, rng: Rng = Math.rando
       },
       signOption(
         "look-for-way-out",
-        `Cerca una via d'uscita al ${biggerClub.name}`,
+        `Cerca una via d'uscita ${withArticle(biggerClub.name, "al")}`,
         biggerClub,
-        `Il procuratore ti porta subito al ${biggerClub.name}.`,
+        `Il procuratore ti porta subito ${withArticle(biggerClub.name, "al")}.`,
       ),
     ],
   };
@@ -922,19 +923,19 @@ export function generateTriumphantReturn(player: Player): Decision {
     id: `triumphant-return-${player.age}`,
     category: "narrative",
     title: "Ritorno trionfale",
-    description: `Il ${firstClub.name}, il club dove tutto è iniziato, ti offre di tornare per chiudere lì la carriera.`,
+    description: `${withArticle(firstClub.name, "Il")}, il club dove tutto è iniziato, ti offre di tornare per chiudere lì la carriera.`,
     options: [
       {
         id: "stay",
-        label: `Resta al ${player.club.name}`,
+        label: `Resta ${withArticle(player.club.name, "al")}`,
         club: player.club,
         outcomes: [outcome(100, "Rimani dove sei: i tifosi di casa restano in attesa.")],
       },
       signOption(
         "return",
-        `Torna al ${firstClub.name}`,
+        `Torna ${withArticle(firstClub.name, "al")}`,
         firstClub,
-        `Torni al ${firstClub.name} per chiudere la carriera dove è iniziata.`,
+        `Torni ${withArticle(firstClub.name, "al")} per chiudere la carriera dove è iniziata.`,
       ),
     ],
   };
@@ -1145,9 +1146,9 @@ const CUP_UPSET_TEMPLATES: CupUpsetTemplate[] = [
     id: "penalty",
     title: "Sorpresa di coppa",
     description: (opp, cup) =>
-      `Il ${opp}, corazzata del torneo, è avanti di un gol nei minuti finali di ${cup}. Hai un rigore per pareggiare e ribaltare tutto.`,
-    winText: (opp, cup) => `Gol! Il tuo club sovverte il pronostico e batte il ${opp} in ${cup}.`,
-    loseText: (opp, cup) => `Il portiere del ${opp} para tutto. Il sogno finisce qui in ${cup}.`,
+      `${withArticle(opp, "Il")}, corazzata del torneo, è avanti di un gol nei minuti finali di ${cup}. Hai un rigore per pareggiare e ribaltare tutto.`,
+    winText: (opp, cup) => `Gol! Il tuo club sovverte il pronostico e batte ${withArticle(opp, "il")} in ${cup}.`,
+    loseText: (opp, cup) => `Il portiere ${withArticle(opp, "del")} para tutto. Il sogno finisce qui in ${cup}.`,
     labelA: "Angolo basso",
     labelB: "Angolo alto",
   },
@@ -1155,9 +1156,9 @@ const CUP_UPSET_TEMPLATES: CupUpsetTemplate[] = [
     id: "breakaway",
     title: "Contropiede all'ultimo respiro",
     description: (opp, cup) =>
-      `Contro ogni pronostico sei solo davanti al portiere del ${opp}, nel recupero di ${cup}.`,
-    winText: (opp, cup) => `Freddezza assoluta: batti il portiere e regali l'impresa contro il ${opp} in ${cup}!`,
-    loseText: (opp, cup) => `Il portiere del ${opp} chiude lo specchio. Niente impresa in ${cup}.`,
+      `Contro ogni pronostico sei solo davanti al portiere ${withArticle(opp, "del")}, nel recupero di ${cup}.`,
+    winText: (opp, cup) => `Freddezza assoluta: batti il portiere e regali l'impresa contro ${withArticle(opp, "il")} in ${cup}!`,
+    loseText: (opp, cup) => `Il portiere ${withArticle(opp, "del")} chiude lo specchio. Niente impresa in ${cup}.`,
     labelA: "Tiro sul primo palo",
     labelB: "Pallonetto",
   },
@@ -1228,7 +1229,7 @@ export function generateDecisiveMatchDecision(player: Player): Decision {
     id: `decisive-match-${player.age}`,
     category: "decisive-match",
     title: "Partita decisiva",
-    description: `Ultima giornata: il ${player.club.name} si gioca ${league}. Il mister ti chiede come affrontare la partita.${trophyBrief}`,
+    description: `Ultima giornata: ${withArticle(player.club.name, "il")} si gioca ${withLeagueArticle(league, "il")}. Il mister ti chiede come affrontare la partita.${trophyBrief}`,
     options: DECISIVE_MATCH_SYSTEMS.map((system) => {
       const win = decisiveMatchWinWeight(player, system);
       return {
@@ -1691,23 +1692,23 @@ export function generateClauseActivationDecision(player: Player, suitor: Club): 
     id: `clause-activation-${player.age}`,
     category: "clause-activation",
     title: "Clausola rescissoria attivata",
-    description: `Il ${suitor.name} deposita la tua clausola rescissoria al ${currentClub.name} e chiede la cessione immediata.`,
+    description: `${withArticle(suitor.name, "Il")} deposita la tua clausola rescissoria ${withArticle(currentClub.name, "al")} e chiede la cessione immediata.`,
     options: [
       signOption(
         "accept-clause-transfer",
-        `Accetta il trasferimento al ${suitor.name}`,
+        `Accetta il trasferimento ${withArticle(suitor.name, "al")}`,
         suitor,
-        `Il trasferimento si chiude in poche ore: sei un nuovo giocatore del ${suitor.name}.`,
+        `Il trasferimento si chiude in poche ore: sei un nuovo giocatore ${withArticle(suitor.name, "del")}.`,
         { traitsDelta: { ambition: 6, loyalty: -4 } },
       ),
       {
         id: "reject-clause-transfer",
-        label: `Resta al ${currentClub.name}`,
+        label: `Resta ${withArticle(currentClub.name, "al")}`,
         hint: "Il procuratore respinge l'offerta · clausola rinegoziata verso l'alto",
         outcomes: [
           outcome(
             100,
-            `Il tuo procuratore convince il ${currentClub.name} a blindarti con una clausola più alta.`,
+            `Il tuo procuratore convince ${withArticle(currentClub.name, "il")} a blindarti con una clausola più alta.`,
             0,
             {
               releaseClauseEur: Math.round(
